@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <title>DashBoard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
+    <link rel="stylesheet" href="css/register.css">
+</head>
+<body>
+<section class="a">
+    <div class="logo">
+        <img src="logo.svg" alt="ArcMarket" style="height: 80px;">
+    </div>
+    <div class="l1">
+        Join the Community
+    </div>
+    <div class="ab">
+        <span class="ab1">1-Create your account</span><br>
+        <span class="ab2">Fill in your details to get started with ArcMarket.</span><br>
+    </div>
+    <div class="abc">
+            <span class="ab1">2-Verify your email</span><br>
+            <span class="ab2">We'll send a quick verification link to your inbox.</span>
+    </div>
+    <div class="abcd">
+            <span class="ab1">3-Start shopping</span><br>
+            <span class="ab2">Explore 1000+ curated luxury products with 48hr delivery.</span>
+    </div>
+
+</section>
+<section class="b">
+        <div class="b1">
+            <span class="w">CREATE ACCOUNT</span><br>
+            <span claas="n">Already have an account?</span>
+            <a href="log.html"><span>Sign in</span></a>
+        </div>
+    <div class="field">
+         <label class="em">FIRST NAME</label>
+        <input type="text" class="form-control" id="reg-firstname" placeholder="xyz">
+    </div>
+    <div class="field2">
+         <label class="em">LAST NAME</label>
+        <input type="text" class="form-control" id="reg-lastname" placeholder="xyz">
+    </div>
+         <form class="login form" id="register-form">
+
+        <div id="register-error" style="color:#c0392b; font-size:13px; margin-bottom:8px; display:none;"></div>
+        <label class="em">EMAIL ADDRESS</label>
+        <input type="email" class="form-control" id="reg-email" placeholder="you@example.com">
+        <label class="em">PHONE NUMBER</label>
+        <input type="text" class="form-control" id="reg-phone" placeholder="9867652323">
+        <label class="em">GENDER</label>
+        <div class="dropdown">
+       <button class="btn btn-secondary      dropdown-toggle" type="button"      data-toggle="dropdown"      aria-expanded="false" id="gender-dropdown-btn">
+        --Select Gender--
+       </button>
+       <div class="dropdown-menu">
+        <a class="dropdown-item gender-option"      href="#" data-value="Male">Male</a>
+        <a class="dropdown-item gender-option"      href="#" data-value="Female">Female</a>
+        <a class="dropdown-item gender-option" href="#" data-value="Transgender">Transgender</a>
+       </div>
+</div>
+        <label class="pa">PASSWORD</label>
+        <input type="password" class="form-control" id="reg-password" placeholder="Min. 8 characters ">
+        <button type="submit" class="btn  btn-dark btn-block" id="register-btn">CREATE ACCOUNT</button>
+        <p style="text-align: center;">or continue with</p>
+        <div class="co">
+            <a href="google.html"><div class="go"><img src="image/google-removebg-preview.png" width="200px"></div></a>
+            <a href="github,html"><div class="git"><img src="image/githublogo.png" width="100"></div></a>
+        </div>
+</form>
+</section>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
+<script>
+    // Gender dropdown se select hote hi button ka text update karo aur value yaad rakho
+    let selectedGender = "";
+    const genderBtn = document.getElementById("gender-dropdown-btn");
+    document.querySelectorAll(".gender-option").forEach((option) => {
+        option.addEventListener("click", function (e) {
+            e.preventDefault();
+            selectedGender = this.dataset.value;
+            genderBtn.textContent = selectedGender;
+        });
+    });
+
+    // Register form ko backend ke /api/register se connect karte hain
+    const registerForm = document.getElementById("register-form");
+    const registerError = document.getElementById("register-error");
+    const registerBtn = document.getElementById("register-btn");
+
+    registerForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const firstName = document.getElementById("reg-firstname").value.trim();
+        const lastName = document.getElementById("reg-lastname").value.trim();
+        const email = document.getElementById("reg-email").value.trim();
+        const phone = document.getElementById("reg-phone").value.trim();
+        const password = document.getElementById("reg-password").value;
+
+        registerError.style.display = "none";
+
+        if (!firstName || !lastName || !email || !password) {
+            registerError.textContent = "Please saari required fields bharo.";
+            registerError.style.display = "block";
+            return;
+        }
+
+        registerBtn.textContent = "Creating account...";
+        registerBtn.disabled = true;
+
+        try {
+            const res = await fetch("/api/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    firstName,
+                    lastName,
+                    email,
+                    phone,
+                    gender: selectedGender,
+                    password,
+                }),
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+                registerError.textContent = data.error || "Registration fail ho gaya, dubara try karo.";
+                registerError.style.display = "block";
+                registerBtn.textContent = "CREATE ACCOUNT";
+                registerBtn.disabled = false;
+                return;
+            }
+
+            // account ban gaya aur turant login bhi ho gaya (session set ho gaya) - ab home pe bhejo
+            window.location.href = "index.html";
+        } catch (err) {
+            registerError.textContent = "Server se connect nahi ho paaya. Internet check karo.";
+            registerError.style.display = "block";
+            registerBtn.textContent = "CREATE ACCOUNT";
+            registerBtn.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

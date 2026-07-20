@@ -1,0 +1,170 @@
+@media (max-width:2560px) {
+    .a{
+        position: relative;
+        background-color: black;
+        width: 50%;
+        height: 665px;
+        /* margin-top: 10px; */
+        border: 1px solid black;
+    }
+    .logo{
+        position: relative;
+        margin-top: 60px;
+        margin:  60px;
+    }
+    .logo .f1{
+
+        font-size: 40px;
+        margin-top: 30px;
+        color:white;
+        font-weight: 500;
+        font-family: Verdana, Geneva, Tahoma, sans-serif;
+    }
+    .logo .f2{
+        margin-left: 3px;
+        font-size: 40px;
+        color: rgb(236, 209, 51);
+        font-style: oblique;
+        font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+    }
+    .a .l1{
+        font-size: 20px;
+        margin-left: 60px;
+        margin-top: -60px;
+        color: rgb(207, 191, 104);
+    }
+    .ab{
+        position: relative;
+        margin-top: 120px;
+        margin-left: 60px;
+    }
+    .ab .ab1{
+        color: gold;
+        /* margin-top: 300px; */
+        /* margin-left: 60px; */
+    }
+    .ab .ab2{
+        color: rgb(133, 122, 57);
+        
+    }
+    .abc{
+        position: relative;
+        margin-top: 25px;
+        margin-left: 60px;
+    }
+    .abc .ab1{
+        color: gold;
+        /* margin-top: 300px; */
+        /* margin-left: 60px; */
+    }
+    .abc .ab2{
+        color: rgb(133, 122, 57);
+
+    }
+    .abcd{
+        position: relative;
+        margin-top: 25px;
+        margin-left: 60px;
+    }
+    .abcd .ab1{
+        color: gold;
+        /* margin-top: 300px; */
+        /* margin-left: 60px; */
+    }
+    .abcd    .ab2{
+        color: rgb(133, 122, 57);
+
+    }
+      .b{
+        position: relative;
+        margin-left: 50%;
+        height: 650px;
+        background-color: rgb(255, 255, 255);
+        margin-top:   -650px;
+        background-color:rgb(255, 255, 255) ;
+    }
+    .field{
+        position: absolute;
+        height: 80px;
+        font-size: 12px;
+        width: 30%;
+        /* background-color: rgb(221, 140, 19); */
+        margin-top: 20px;
+        margin-left: 50px;
+        font-family: 'Times New Roman', Times, serif;
+    }
+    .field2{
+        position: absolute;
+        height: 80px;
+        font-size: 12px;
+        width: 30%;
+        /* background-color: rgb(221, 140, 19); */
+        margin-top: 20px;
+        margin-left: 400px;
+        font-family: 'Times New Roman', Times, serif;
+    }
+    .b1{
+        margin-left: 50px;
+    }
+        .b1 .w{
+        font-size: 28px;
+        color: rgb(0, 0, 0);
+        font-weight: 600;
+        font-family: 'Times New Roman', Times, serif;
+    }
+    .b1 .n{
+        margin-bottom: 20px;
+        margin-top: -10px;
+    }
+    .login{
+        margin-top: 90px;
+        margin-left: 50px;
+    }
+    .login .btn{
+        color: rgb(184, 163, 48);
+        margin-top: 30px;
+        font-family: 'Times New Roman', Times, serif;
+    }
+    .login .em{
+        font-size: 12px;
+        margin-top: 15px;
+        font-family:'Times New Roman', Times, serif;
+    }
+    .login .pa{
+        font-size: 12px;
+        margin-top: 15px;
+        font-family: 'Times New Roman', Times, serif;
+    }
+    .login .forn-control{
+        border: none;
+    }
+
+    .login .b4{
+        margin-top: -10px;
+    }
+   .co .go{
+    /* margin-left: 100px; */
+    
+    text-align: center;
+    width: 225px;
+    height: 30px;
+    background-color: rgb(255, 255, 255);
+   }
+   .co .git{
+    /* margin-left: 100px; */
+    position: relative;
+    text-align: center;
+    width: 225px;
+    height: 30px;
+    background-color: rgb(255, 255, 255);
+    margin-top: -32px;
+    margin-left: 325px;
+   }
+   .b .dropdown{
+    width: 100%;
+   }
+   .dropdown .btn{
+    margin-top: 0%;
+    width: 100%;
+   }
+}

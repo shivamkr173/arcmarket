@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <title>DashBoard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
+    <link rel="stylesheet" href="css/log.css">
+</head>
+<body>
+<section class="a">
+    <div class="logo">
+        <img src="logo.svg" alt="ArcMarket" style="height: 80px;">
+    </div>
+    <div class="l1">
+        Luxury Redefined
+    </div>
+    <div class="ab">
+        <span class="ab1">Curated Collections</span><br>
+        <span class="ab2">Hand-picked luxury pieces from top designers worldwide.</span><br>
+    </div>
+    <div class="abc">
+            <span class="ab1">48hr Express Delivery</span><br>
+            <span class="ab2">White-glove delivery to your doorstep, always on time.</span>
+    </div>
+    <div class="abcd">
+            <span class="ab1">100% Authentic</span><br>
+            <span class="ab2">Every product verified and certified for authenticity.</span>
+    </div>
+
+</section>
+<section class="b">
+     <form class="login form" id="login-form">
+        <!-- <center><img src="image/login logo.jpg" width="100" ></center> -->
+        <div class="b1">
+            <span class="w">Welcome</span><br>
+            <span claas="n">New here?</span>
+            <a href="register.html"><span>Create an Account</span></a>
+        </div>
+        <div id="login-error" style="color:#c0392b; font-size:13px; margin-top:8px; display:none;"></div>
+        <label class="em">EMAIL ADDRESS</label>
+        <input type="email" class="form-control" id="login-email" placeholder="you@example.com" required>
+        <label class="pa">PASSWORD
+            <a href="forgerPassword.html"><span class="fr">forget password?</span></a>
+        </label>
+        <input type="password" class="form-control" id="login-password" required>
+        <button type="submit" class="btn btn-dark btn-block" id="login-btn">Login</button>
+        <p style="text-align: center;">or continue with</p>
+        <div class="co">
+            <a href="google.html"><div class="go"><img src="image/google-removebg-preview.png" width="200px"></div></a>
+            <a href="github,html"><div class="git"><img src="image/githublogo.png" width="100"></div></a>
+        </div>
+</form>
+
+</section>
+
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
+<script>
+    // Login form ko backend ke /api/login se connect karte hain
+    const loginForm = document.getElementById("login-form");
+    const loginError = document.getElementById("login-error");
+    const loginBtn = document.getElementById("login-btn");
+
+    loginForm.addEventListener("submit", async function (e) {
+        e.preventDefault(); // form ka default page-reload wala submit rokna hai
+
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
+
+        loginError.style.display = "none";
+        loginBtn.textContent = "Logging in...";
+        loginBtn.disabled = true;
+
+        try {
+            const res = await fetch("/api/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password }),
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+                loginError.textContent = data.error || "Login fail ho gaya, dubara try karo.";
+                loginError.style.display = "block";
+                loginBtn.textContent = "Login";
+                loginBtn.disabled = false;
+                return;
+            }
+
+            // agar ?redirect= param diya hua hai (add-to-cart se aaye the), wahi wapas bhejo
+            const params = new URLSearchParams(window.location.search);
+            const redirectTo = params.get("redirect") || "index.html";
+            window.location.href = redirectTo;
+        } catch (err) {
+            loginError.textContent = "Server se connect nahi ho paaya. Internet check karo.";
+            loginError.style.display = "block";
+            loginBtn.textContent = "Login";
+            loginBtn.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

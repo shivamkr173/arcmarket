@@ -1,0 +1,353 @@
+@media (max-width:2560px) {
+    .a{
+    background-color: #0D0D0D;
+    overflow: hidden;          
+    padding: 10px 0;
+    white-space: nowrap; 
+    width: 100%;
+}
+
+.me {
+    display: inline-block;
+    animation: me 18s linear infinite; 
+}
+
+.me span {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.5);
+    margin: 0 12px;
+}
+
+.me span:nth-child(even) {
+    color: #EDD9A3;   
+}
+
+@keyframes me {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+.b{
+    /* position: relative; */
+    width: 100%;
+    height: 60px;
+    background-color: antiquewhite;
+    display: flex;
+    justify-content: space-between;
+
+}
+.b .b1{
+    /* position: relative; */
+    /* border: 1px solid #fff0f0; */
+    /* width: 140px ; */
+    height: 60px;
+    /* background-color: rgb(255, 255, 255); */
+    display: flex;
+     align-items: flex-end; 
+     width: auto;  
+}
+.b1 .b2{
+    font-size: 30px;
+    margin-top: 25px;
+    margin-left: 20px;
+    /* text-align: end; */
+    font-weight: 1;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    margin-bottom: -10px;
+}
+.b1 .b3{
+    text-decoration: double;
+    font-style: italic;
+    margin-left: 10px;
+    font-size: 30px;
+    font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+    margin-top: 24px;
+    color: gold;
+    text-align: end;
+    margin-bottom: -10px;
+}
+.b .text-right {
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin-top: 35px;
+    color: rgba(0, 0, 0, 0.5);
+    margin-left: auto;      /* pushes it to far right */
+    align-self: center;
+}
+.c{
+        position: relative ;
+        width:100%;
+        /* border: 0.5px solid rgba(0, 0, 0, 0.139); */
+        height: 34px;
+        display: flex;
+        background-color: #EDD9A3;
+}
+.c .box{
+    border-top: 0.5px solid black;
+    /* border-bottom: none; */
+    border-bottom: 1px solid black;
+            position: relative;
+        left: 0px;
+        border-right: 0.5px solid black;
+        height: 100%;
+        width: 120px;
+        border-left: none;
+        text-align: center;
+        font-weight: 60;
+        font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+}
+.c .box7{
+    border-right: none;
+    width: 100%;
+    text-align: left;
+    /* margin-left: 20px; */
+}
+.c .box7 span{
+    margin-left: 20px;
+}
+.c .box1{
+    font-weight: 600;
+    border-bottom: 2px solid black;
+}
+.d{
+    width: 100%;
+    height: 40px;
+    position: relative;
+
+}
+.d .dropdown{
+    position: absolute;
+    margin-left: 80%;
+    margin-top: -25px;
+}
+.d .btn{
+    color: #0D0D0D;
+    background-color: rgb(253, 254, 255);
+    height: 30px;
+    margin-top: 5px;
+    margin-left: 89%;
+}
+.d .all{
+    margin-top: 20px;
+}
+.e {
+  padding: 20px;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 14px;
+}
+
+.product-card {
+  border: 1px solid #e8e8e8;
+  background: #fff;
+  cursor: pointer;
+  position: relative;
+}
+
+/* --- Image Area --- */
+.card-img-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3/4;
+  background: #f0ece4;
+  overflow: hidden;
+}
+
+.card-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.product-card:hover .card-img-wrap img {
+  transform: scale(1.04);
+}
+
+/* --- Badges --- */
+.badge-new {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  padding: 3px 8px;
+  z-index: 2;
+}
+
+.badge-sale {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #c0392b;
+  color: #fff;
+  font-size: 9px;
+  letter-spacing: 1px;
+  padding: 3px 8px;
+  z-index: 2;
+}
+
+/* --- Wishlist Checkbox --- */
+.wishlist-check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 18px;
+  height: 18px;
+  accent-color: #1a1a1a;
+  cursor: pointer;
+  z-index: 2;
+}
+
+/* --- Add to Bag Hover --- */
+.hover-bag {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: 3;
+}
+
+.product-card:hover .hover-bag {
+  opacity: 1;
+}
+
+.add-bag-btn {
+  width: 100%;
+  padding: 10px 0;
+  background: #1a1a1a;
+  color: #fff;
+  border: none;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.add-bag-btn:hover {
+  background: #333;
+}
+
+/* --- Card Info --- */
+.card-info {
+  padding: 10px 8px 12px;
+}
+
+.card-brand {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #999;
+  margin-bottom: 3px;
+  text-transform: uppercase;
+}
+
+.card-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1a1a1a;
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-category {
+  font-size: 11px;
+  color: #aaa;
+  margin-bottom: 5px;
+}
+
+.card-rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.stars {
+  color: #f4a918;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.rating-num {
+  font-size: 10px;
+  color: #999;
+}
+
+.card-price {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.new-price {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.old-price {
+  font-size: 11px;
+  color: #bbb;
+  text-decoration: line-through;
+}
+}
+/* ---- Wishlist heart toggle (new.html product cards) ---- */
+.wishlist-heart {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    cursor: pointer;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wishlist-heart input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+}
+
+.wishlist-heart .heart-icon {
+    font-size: 20px;
+    line-height: 1;
+    color: #999;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.wishlist-heart .heart-icon::after {
+    content: "♡";
+}
+
+.wishlist-heart input:checked ~ .heart-icon {
+    color: #c0392b;
+}
+
+.wishlist-heart input:checked ~ .heart-icon::after {
+    content: "♥";
+}

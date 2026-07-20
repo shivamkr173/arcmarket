@@ -1,0 +1,703 @@
+@media (max-width:2560px) {
+    .navbar{
+        position: relative;
+        height: 100vh;
+        width: 200px;
+        background-color: rgb(33, 33, 33);
+        position: fixed;
+    }
+    .navbar .logo{
+        position: absolute;
+        margin-top: -500px;
+
+    }
+    .navbar .l1{
+        position: absolute;
+        margin-top: -420px;
+        margin-left: 70px;
+        color: rgba(240, 248, 255, 0.842);
+        font-family: 'Times New Roman', Times, serif;
+        border-bottom: 1px solid whitesmoke;
+    }
+    .navbar .box{
+        position: absolute;
+        width: 100%;
+        height: 80px;
+        border-bottom: 0.5px solid rgb(101, 77, 77);
+        border-top: 0.5px solid rgb(86, 65, 65);
+        margin-top: -280px;
+        display: block;
+    }
+    .navbar .box .box1{
+        font-size: 12px;
+        width: 130px;
+        height: 50px;
+        /* background-color: aqua; */
+        margin-top: -39px;
+        margin-left: 65px;
+        font-family: 'Times New Roman', Times, serif;
+        color: aliceblue;
+    }
+    .navbar .box .ci{
+        margin-top: 17px;
+        height: 40px;
+        width: 40px;
+        border-radius: 50%;
+        background-color: rgb(62, 56, 25);
+        text-align: center;
+        margin-left: 20px;
+    }
+    .box .ci span{
+        position: relative;
+        top: 7px;
+        color: aliceblue;
+    
+    }
+    .navbar .box2{
+        position: absolute;
+        width: 100%;
+        height: 200px;
+        border-bottom: 0.5px solid rgb(101, 77, 77);
+        /* border-top: 0.5px solid rgb(86, 65, 65); */
+        margin-top: 0px;
+        /* display: block; */
+    }
+    .navbar .box2 span{
+        position: relative;
+        color: white;
+        margin-left: 30px;
+        top: 7px;
+        color: rgb(114, 72, 72);
+        font-size: 12px;
+        font-family:'Times New Roman', Times, serif;
+    }
+    .navbar .box2 .box3{
+        width: 120px;
+        height: 20px;
+        margin-top: 20px;
+        /* background-color: aliceblue; */
+        display: flex;
+        margin-left: 30px;
+    
+
+    }
+    .box2 .box3 span{
+        position: relative;
+        color: white;
+        font-size: 14px;
+        left: -14px;
+        top: -6px;
+    }
+    .navbar .box4{
+        position: absolute;
+        width: 100%;
+        height: 200px;
+        border-bottom: 0.5px solid rgb(101, 77, 77);
+        /* border-top: 0.5px solid rgb(86, 65, 65); */
+        margin-top: 400px;
+        /* display: block; */
+    }
+    .navbar .box4 span{
+        position: relative;
+        color: white;
+        margin-left: 30px;
+        top: 7px;
+        color: rgb(114, 72, 72);
+        font-size: 12px;
+        font-family:'Times New Roman', Times, serif;
+    }
+    a {
+    text-decoration: none;
+    color: inherit;
+}
+    .navbar .box4 .box3{
+        width: 120px;
+        height: 20px;
+        margin-top: 20px;
+        /* background-color: aliceblue; */
+        display: flex;
+        margin-left: 30px;
+    
+
+    }
+        .box4 .box3 span{
+        position: relative;
+        color: white;
+        font-size: 14px;
+        left: -10px;
+        top: -6px;
+    }
+    .sig{
+        position: relative;
+        top: 319px;
+        left: 30px;
+        display: flex;
+        
+    }
+    .sig span{
+        position: relative;
+        color: white ;
+        font-size: 13px;
+        font-family: 'Times New Roman', Times, serif;
+        left: 18px;
+        top: -3px;
+    }
+    .main{
+        width: 1064.6px;
+        height: 230vh;
+        background-color: rgb(28, 26, 26);
+        margin-left: 200px;
+        }
+    .main .box{
+        /* position: absolute; */
+        width: 100%;
+        height: 100px;
+        border-bottom: 0.5px solid white;
+    }
+    .main .box .gret{
+        position: relative;
+        color: aliceblue;
+        margin-left: 25px;
+        top: 20px;
+        font-size: 21px;
+        font-family: 'Times New Roman', Times, serif;
+    }
+    .main .box .ge{
+        position: relative;
+        color: aliceblue;
+        top: 41px;
+        left: -236px;
+        font-size: 12px;
+        font-family: 'Times New Roman', Times, serif;
+        
+    }
+    .main .box .im{
+        position: relative;
+        width: 60px;
+        height: 90px;
+        /* background-color: brown; */
+
+        margin-left: 440px;
+        top: 30px;
+
+    }
+
+    .main .box .se{
+        position: relative;
+        width: 60px;
+        height: 90px;
+        /* background-color: brown; */
+
+        margin-left: 93%;
+        top: 0px;
+
+    }
+    .main .box1{
+        position: relative;
+        width: 100%;
+        height: 170px;
+        /* background-color: black; */
+        display: flex;
+
+        
+    }
+    .box1 .bo1{
+        position: relative;
+        width: 251.1px;
+        height: 140px;
+        background-color: black;
+        margin-top: 15px;
+        margin-left: 10px;
+        border-radius: 3%;
+    }
+    .box1 .bo1 .a1{
+        position: relative;
+        left: 25px;
+        font-size: 16px;
+        top: 25px;
+        color: rgb(176, 176, 82);
+        font-family: 'Times New Roman', Times, serif;
+
+    }
+    .box1 .bo1 .ig{
+        position: relative;
+        left: 130px;
+        font-size: 14px;
+        top: 25px;
+        color: rgb(176, 176, 82);
+        font-family: 'Times New Roman', Times, serif;
+
+    }
+    .box1 .bo1 .to{
+        position: relative;
+        left: 30px;
+        font-size: 14px;
+        top: 28px;
+        font-size: 28px;
+        color: rgb(255, 255, 255);
+        font-family: 'Times New Roman', Times, serif;
+
+    }
+    
+    .box1 .bo1 .bo{
+        position: relative;
+        left: 30px;
+        font-size: 14px;
+        top: 28px;
+        font-size: 12px;
+        color: rgb(255, 255, 255);
+        font-family: 'Times New Roman', Times, serif;
+
+    }
+    .main .box2{
+        position: relative;
+        width: 100%;
+        height: 500px;
+        /* background-color: aqua; */
+        display: flex;
+
+    }
+    .box2 .bo2{
+        position: relative;
+        width: 515.3px;
+        height: 450px;
+        background-color: black;
+        margin-top: 25px;
+        margin-left: 10px;
+        border-radius: 3%;
+    }
+    .box2 .bo2 .e{
+        position:relative;
+        margin-left: 30px;
+        top: 30px;
+        color: white;
+        font-family: 'Times New Roman', Times, serif;
+
+    }
+    .box2 .bo2 .f{
+        position:relative;
+        margin-left: 400px;
+        top: 5px;
+        font-size: 14px;
+        
+        color: rgb(91, 83, 36);
+        font-family: 'Times New Roman', Times, serif;
+
+    }
+    .box2 .bo2 .iner{
+        width: 450px;
+        margin-left: 35px;
+        position: relative;
+        height: 90px;
+        border-bottom: 0.5px solid gold;
+        /* border-top: 0.5px solid gold; */
+        top: 10px;
+    }
+    .bo2 .iner .i{
+        position: relative;
+        top: 25px;
+
+    }
+    .bo2 .iner .des{
+        position: relative;
+        top: 25px;
+        color: aliceblue;
+        font-size: 16px;
+    }
+    .bo2 .iner .dis{
+        position: relative;
+        top: 15px;
+        margin-left: 35px;
+        color: aliceblue;
+        font-size: 10px;
+    }
+    .bo2 .iner .pri{
+        position: relative;
+        top: -30px;
+        left: 400px;
+        color: rgb(165, 147, 45);
+    }
+    .bo2 .iner .del{
+        position: relative;
+        top: -30px;
+        left: 390px;
+        color: rgb(0, 255, 115);
+        font-size: 12px;
+        font-family:Arial, Helvetica, sans-serif;
+    }
+        .bo2 .iner .pri1{
+        position: relative;
+        top: -15px;
+        left: 400px;
+        color: rgb(165, 147, 45);
+
+    }
+    .bo2 .iner .del1{
+                position: relative;
+        top: -20px;
+        left: 390px;
+        color: rgb(0, 255, 115);
+        font-size: 12px;
+        font-family:Arial, Helvetica, sans-serif;
+    }
+    .add-bag {
+        position: relative;
+    font-size: 9px;
+    left: 360px;
+        top: -2px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #EDD9A3;
+    border: 0.5px solid rgba(237, 217, 163, 0.25);
+    border-radius: 4px;
+    padding: 3px 8px;
+    cursor: pointer;
+    margin-top: 10px;
+    display: inline-block;
+    background: transparent;
+    transition: background 0.15s;
+}
+.main .box3{
+    position: relative;
+    width: 100%;
+    height: 180px;
+    /* background-color: cadetblue; */
+}
+.main .box3 .bo3{
+    position: relative;
+    width: 98%;
+    height: 150px;
+    left: 10px;
+    top: 15px;
+    background-color: black;
+    border-radius: 5%;
+}
+    .main .box3 .bo3 .w{
+        position: relative;
+        font-size: 14px;
+        color: aliceblue;
+        font-family: 'Times New Roman', Times, serif;
+        top: 20px;
+        left: 20px;
+    }
+    .main .box3 .bo3 .e{
+        position: relative;
+        font-size: 12px;
+        color: #EDD9A3;
+        top: 20px;
+        left: 60%;
+
+    }
+    .main .box3 .bo3 .t{
+        position: relative;
+        top: 70px;
+        left: -18px;
+    }
+    .main .box3 .bo3 .d{
+        position: relative;
+        top: 70px;
+        left: 12%;
+    }
+    .main .box3 .bo3 .y{
+        position: relative;
+        top: 70px;
+        left: 25%;
+    }
+    .main .box3 .bo3 .u{
+        position: relative;
+        top: 70px;
+        left: 38%;
+    }
+    .main .box3 .bo3 .p{
+        position: relative;
+        top: 70px;
+        left: 51%;
+    }
+    .main .box3 .bo3 .i{
+        position: relative;
+        width: 435px;
+        /* height: 2px; */
+        /* background-color: aqua; */
+        border: 1px solid #EDD9A3;
+        left: 60px;
+        top: 53px;
+    } 
+    .main .box3 .bo3 .o{
+        position: relative;
+        width: 141px;
+        /* height: 2px; */
+        /* background-color: aqua; */
+        border: 1px solid #EDD9A3;
+        left: 526px;
+        top: 53px;
+    } 
+    .main .box3 .bo3 .m{
+        position: relative;
+        width: 141px;
+        /* height: 2px; */
+        /* background-color: aqua; */
+        border: 1px solid #EDD9A3;
+        left: 694px;
+        top: 53px;
+    } 
+    .main .box3 .bo3 .k{
+        position: relative;
+        color: #86784d;
+        font-size: 10px;
+        top: 69px;
+        left: 148px;
+    }
+    .main .box3 .bo3 .l{
+        position: relative;
+        color: #aca796;
+        font-size: 10px;
+        top: 63px;
+        left: 152px;
+    }
+    .main .box3 .bo3 .n{
+        position: relative;
+        color: #86784d;
+        font-size: 10px;
+        top: 22px;
+        left: 318px;
+    }
+    .main .box3 .bo3 .s{
+        position: relative;
+        color: #aca796;
+        font-size: 10px;
+        top: 15px;
+        left: 329px;
+    }
+    .main .box3 .bo3 .b{
+        position: relative;
+        color: #92751f;
+        font-size: 10px;
+        top: -26px;
+        left: 490px;
+        font-weight: 600;
+        }
+    .main .box3 .bo3 .v{
+        position: relative;
+        color: #aca796;
+        font-size: 10px;
+        top: -33px;
+        left: 499px;
+    }
+    .main .box3 .bo3 .x{
+        position: relative;
+        color: #92751f;
+        font-size: 10px;
+        top: -73px;
+        left: 645px;
+             /* font-weight: 600; */
+        }
+    .main .box3 .bo3 .c{
+        position: relative;
+        color: #aca796;
+        font-size: 10px;
+        top: -81px;
+        left: 668px;
+    }
+    .main .box3 .bo3 .h{
+        position: relative;
+        color: #92751f;
+        font-size: 10px;
+        top: -122px;
+        left: 828px;
+             /* font-weight: 600; */
+        }
+    .main .box3 .bo3 .f{
+        position: relative;
+        color: #aca796;
+        font-size: 10px;
+        top: -129px;
+        left: 835px;
+    }
+    .main .box4{
+        position: relative;
+        width: 100%;
+        height: 500px;
+        /* background-color: aqua; */
+        display: flex;
+    }
+    .main .box4 .bo4{
+        position: relative;
+        width: 515.3px;
+        height: 450px;
+        background-color: black;
+        top: 25px;
+        margin-left: 10px;
+        border-radius: 8px;
+    }
+    .main .box4 .bo4 .a{
+        position: relative;
+        color: aliceblue;
+        font-size: 21px;
+        font-family: 'Times New Roman', Times, serif;
+        top: 30px;
+        left: 40px;
+    }
+    .main .box4 .bo4 .b{
+        position: relative;
+        color: #86784d;
+        font-size: 15px;
+        font-family: 'Times New Roman', Times, serif;
+        top: 30px;
+        left: 48%;
+    }
+    .main .box4 .bo4 .c{
+        position: relative;
+        width: 450px;
+        height: 170px;
+        border:1px solid #92751f;
+        border-radius: 12px;
+        top: 50px;
+        left: 35px;
+
+    }
+    .main .box4 .bo4 .d{
+        position: relative;
+        top: 20px;
+        left: 20px;
+        color: #aca796;
+        font-family: 'Times New Roman', Times, serif;
+    }
+    .main .box4 .bo4 .c .d{
+        position: relative;
+        top: 20px;
+        left: 20px;
+        color: #aca796;
+        font-family: 'Times New Roman', Times, serif;
+    }
+    .main .box4 .bo4 .c .e{
+        position: relative;
+        top: 10px;
+        left: 270px;
+        color: #aca796;
+        /* background-color: #d9d6cd; */
+        font-family: 'Times New Roman', Times, serif;
+    }
+    .main .box4 .bo4 .c .f{
+        position: relative;
+        top: 20px;
+        font-size: 14px;
+        left: 20px;
+        color: #b3b0a6;
+        /* background-color: #d9d6cd; */
+        font-family: 'Times New Roman', Times, serif;
+    }
+    .main .box4 .bo4 .c .g{
+        position: relative;
+        top: 20px;
+        font-size: 14px;
+        left: 20px;
+        color: #b3b0a6;
+        /* background-color: #d9d6cd; */
+        font-family: 'Times New Roman', Times, serif;
+    }
+    .main .box4 .bo4 .h{
+        position: relative;
+        top: 30px;
+        font-size: 21px;
+        left: 30px;
+        color: #92751f;
+        font-family: 'Times New Roman', Times, serif;
+
+    }
+    .main .box4 .bo4 .i{
+        position: relative;
+        top: 30px;
+        
+        left: 300px;
+        color: #92751f;
+        font-family: 'Times New Roman', Times, serif;
+
+    }
+    .main .box4 .bo4 .j{
+        position: relative;
+        top: 60px;
+        font-size: 53px;
+        left: 210px;
+        color: #92751f;
+        font-family: 'Times New Roman', Times, serif;
+
+    }
+    .main .box4 .bo4 .k{
+        position: relative;
+        top: 50px;
+        font-size: 14px;
+        left: 220px;
+        color: #92751f;
+        font-family: 'Times New Roman', Times, serif;
+
+    }
+    .main .box4 .bo4 .l{
+        position: relative;
+        top: 50px;
+        /* font-size: 14px; */
+        left: 30px;
+        /* color: #92751f; */
+        /* font-family: 'Times New Roman', Times, serif; */
+        width: 450px;
+        height: 50px;
+        /* border: 0.2px solid gold; */
+        background-color: #4b4531c3;
+        border-radius: 10px;
+
+    }
+    .main .box4 .bo4 .l .m{
+        position: relative;
+        top: 5%;
+        left: 30px;
+        font-size: 14px;
+        font-family: 'Times New Roman', Times, serif;
+        color: #7b6d48;
+
+    }
+    .main .box4 .bo4 .l .n{
+        position: relative;
+        top: 5%;
+        left: 41%;
+        font-size: 14px;
+        font-family: 'Times New Roman', Times, serif;
+        color: gold;
+
+    }
+    .main .box4 .bo4 .l .o{
+        position: relative;
+        top: 5px;
+        left: 30px;
+        width: 200px;
+        border: 4px solid gold;
+    }
+    .main .box4 .bo4 .l .p{
+        position: relative;
+        top: 0px;
+        left: 230px;
+        width: 200px;
+        border: 2px solid rgb(88, 83, 56);
+    }
+    .main .box4 .bo4 .q{
+        position: relative;
+        top: 77px;
+        left: 30px;
+        width: 450px;
+        height: 50px;
+        /* background-color: #ffcb1fc3; */
+        /* border-radius: 5%; */
+        border-bottom: 0.2px solid rgb(207, 180, 57);
+    }
+    .main .box4 .bo4 .q .r{
+        position: relative;
+        top: 18px;
+        left: 10px;
+        color: #86784d;
+    }
+    .main .box4 .bo4 .q .s{
+        position: relative;
+        top: 18px;
+        left: 230px;
+        color: #12ca12;
+    }
+
+}

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@400..800&family=Baloo+Bhaijaan+2:wght@400..800&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Montserrat:ital,wght@0,  100..900;1,100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    <title>MyAccount.COM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="css/dashboard.css">
+    
+</head>
+<body>
+    <section class="navbar">
+        <div class="logo">
+            <img src="logo.svg" alt="ArcMarket" style="height: 75px;">
+        </div>
+        <div class="l1">
+            MY ACCOUNT
+        </div>
+        <div class="box">
+            <div class="ci">
+                <span id="nav-initials">--</span>
+            </div>
+            <div class="box1">
+                <span style="font-size: 14px;" id="nav-name">Loading...</span> <br>
+                <span id="nav-email"></span>
+            </div>
+        </div>
+        <div class="box2">
+            <span>MAIN</span>
+            <div class="box3">
+                <img src="image/menu.png" width="20" height="15" >
+                <a href="dashboard.html"><span>Overview</span></a>
+            </div>
+            <div class="box3">
+                <img src="image/shopping-bag (2).png" width="20" height="15" >
+                <a href=""><span>My Orders</span></a>
+
+            </div>
+            <div class="box3">
+                <img src="image/heart (2).png" width="20" height="15" >
+                <a href=""><span>Wishlist</span></a>
+            </div>
+            <div class="box3">
+                <img src="image/placeholder.png" width="20" height="15" >
+                <a href=""><span>Addresses</span></a>
+            </div>
+        </div>
+        <div class="box4">
+            <span>ACCOUNT</span>
+            <div class="box3">
+                <img src="image/user (2).png" width="20" height="15" >
+                <a href="profile.html"><span>Profile</span></a>
+            </div>
+            <div class="box3">
+                <img src="image/security.png" width="20" height="15" >
+                <a href="security.html"><span>Security</span></a>
+            </div>
+            <div class="box3">
+                <img src="image/notification-bell.png" width="20" height="15" >
+                <a href=""><span>Notification</span></a>
+            </div>
+            <div class="box3">
+                <img src="image/credit-card (1).png" width="20" height="15" >
+                <a href=""><span>Payments</span></a>
+            </div>
+        </div>
+        <div class="sig" id="signout-btn" style="cursor: pointer;">
+            <img src="image/logout.png" width="20" height="15">
+            <span>Sign Out</span>
+        </div>
+    </section>
+    <section class="main">
+        <div class="box">
+                <span class="gret" id="nav-greeting"> Good Morning 👋</span>
+                <span class="ge">Here's what's happening with your account</span>
+                <a href=""><span class="im"> <img src="image/notification-bell.png" width="30" height="30"></span></a>
+                <a href=""><span class="se"><img src="image/search (1).png" width="30" height="30"></span></a>
+        </div>
+        <div class="box1">
+            <div class="bo1">
+                <span class="a1">Total Orders</span>
+                <span class="ig"><img src="image/shopping-bag (2).png" width="20"></span><br>
+                <span class="to" id="stat-orders">0</span><br>
+                <span class="bo" id="stat-orders-sub">No orders yet</span>
+            </div>
+            <div class="bo1">
+                <span class="a1">Total Spent</span>
+                <span class="ig"><img src="image/credit-card (1).png" width="20"></span><br>
+                <span class="to" id="stat-spent">₹0</span><br>
+                <span class="bo" id="stat-spent-sub">Start shopping to see stats</span>
+            </div>
+            <div class="bo1">
+                <span class="a1">Wishlist</span>
+                <span class="ig"><img src="image/heart (2).png" width="20"></span><br>
+                <span class="to" id="stat-wishlist">0</span><br>
+                <span class="bo" id="stat-wishlist-sub">No items saved yet</span>
+            </div>
+            <div class="bo1">
+                <span class="a1">Arc Points</span>
+                <span class="ig"><img src="image/star (1).png" width="20"></span><br>
+                <span class="to" id="stat-points">0</span><br>
+                <span class="bo">Redeem on checkout</span>   
+            </div>
+        </div>
+        <div class="box2">
+            <div class="bo2">
+                <span class="e">Recent Orders</span>
+                <a href="#"><span class="f">View all →</span></a>
+                <div id="recent-orders-list">
+                    <div class="iner" style="border-bottom: none;">
+                        <span class="des" style="color: aliceblue; margin-left: 35px; position: relative; top: 30px;">Loading...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bo2">
+                <span class="e">Wishlist</span>
+                <a href="#"><span class="f">View all →</span></a>
+                <div id="wishlist-list">
+                    <div class="iner" style="border-bottom: none;">
+                        <span class="des" style="color: aliceblue; margin-left: 35px; position: relative; top: 30px;">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="box3" id="order-tracking-box">
+            <div class="bo3">
+                <span class="w" id="track-title">Order Tracking</span>
+                <span class="e" id="track-sub">No orders yet</span>
+                <span class="t"><img src="image/check-mark (1).png" width="30"></span>
+                <span class="d"><img src="image/check-mark (1).png" width="30"></span>
+                <span class="y"><img src="image/truck.png" width="30"></span>
+                <span class="u"><img src="image/location (2).png" width="30"></span>
+                <span class="p"><img src="image/delivered.png" width="30"></span>
+                <div class="i"></div>
+                <div class="o"></div>
+                <div class="m"></div>
+                <span class="k">Ordered</span><br>
+                <span class="l" id="track-date-ordered">—</span><br>
+                <span class="n">Confirmed</span><br>
+                <span class="s" id="track-date-confirmed">—</span><br>
+                <span class="b">Shipped</span><br>
+                <span class="v" id="track-date-shipped">—</span><br>
+                <span class="x">Out for Delivery</span><br>
+                <span class="c" id="track-date-outfordelivery">—</span><br>
+                <span class="h">Delivered</span><br>
+                <span class="f" id="track-date-delivered">—</span><br>
+            </div>
+        </div>
+        <div class="box4">
+            <div class="bo4">
+                <span class="a">Saved Addresses</span>
+                <a href="#" id="add-address-btn"><span class="b">+ Add new</span></a>
+                <div id="addresses-list">
+                    <div class="c">
+                        <span class="d">Loading...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bo4">
+                <span class="h">Arc Points</span>
+                <a href=""><span class="i">How to earn →</span><br></a>
+                <span class="j" id="points-total">0</span><br>
+                <span class="k">Available Points</span><br>
+                <div class="l">
+                    <span class="m" id="points-tier">Bronze tier</span>
+                    <span class="n" id="points-to-next">Place your first order</span>
+                    <div class="o"></div>
+                    <div class="p"></div>
+                </div>
+                <div id="points-history-list">
+                    <div class="q" style="border-bottom: none;">
+                        <span class="r">No orders yet</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Address add/edit modal - JS se show/hide hota hai -->
+        <div id="address-modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:999; align-items:center; justify-content:center;">
+            <div style="background:#161616; border:1px solid rgba(237,217,163,0.15); border-radius:12px; padding:26px; width:380px; max-width:90%; font-family:'Times New Roman', Times, serif; color:#fff;">
+                <h4 id="address-modal-title" style="margin-bottom:16px; color:#EDD9A3;">Add New Address</h4>
+                <input type="hidden" id="address-id-field">
+                <div style="margin-bottom:10px;">
+                    <label style="font-size:11px; color:rgba(237,217,163,0.6); display:block; margin-bottom:4px;">LABEL (Home / Work)</label>
+                    <input type="text" id="address-label-field" placeholder="Home" style="width:100%; padding:8px; background:#1C1C1C; border:1px solid rgba(237,217,163,0.2); border-radius:6px; color:#fff;">
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="font-size:11px; color:rgba(237,217,163,0.6); display:block; margin-bottom:4px;">FULL NAME</label>
+                    <input type="text" id="address-fullname-field" style="width:100%; padding:8px; background:#1C1C1C; border:1px solid rgba(237,217,163,0.2); border-radius:6px; color:#fff;">
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="font-size:11px; color:rgba(237,217,163,0.6); display:block; margin-bottom:4px;">PHONE</label>
+                    <input type="text" id="address-phone-field" style="width:100%; padding:8px; background:#1C1C1C; border:1px solid rgba(237,217,163,0.2); border-radius:6px; color:#fff;">
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="font-size:11px; color:rgba(237,217,163,0.6); display:block; margin-bottom:4px;">ADDRESS LINE</label>
+                    <input type="text" id="address-line1-field" style="width:100%; padding:8px; background:#1C1C1C; border:1px solid rgba(237,217,163,0.2); border-radius:6px; color:#fff;">
+                </div>
+                <div style="display:flex; gap:10px; margin-bottom:10px;">
+                    <div style="flex:1;">
+                        <label style="font-size:11px; color:rgba(237,217,163,0.6); display:block; margin-bottom:4px;">CITY</label>
+                        <input type="text" id="address-city-field" style="width:100%; padding:8px; background:#1C1C1C; border:1px solid rgba(237,217,163,0.2); border-radius:6px; color:#fff;">
+                    </div>
+                    <div style="flex:1;">
+                        <label style="font-size:11px; color:rgba(237,217,163,0.6); display:block; margin-bottom:4px;">STATE</label>
+                        <input type="text" id="address-state-field" style="width:100%; padding:8px; background:#1C1C1C; border:1px solid rgba(237,217,163,0.2); border-radius:6px; color:#fff;">
+                    </div>
+                </div>
+                <div style="margin-bottom:16px;">
+                    <label style="font-size:11px; color:rgba(237,217,163,0.6); display:block; margin-bottom:4px;">PINCODE</label>
+                    <input type="text" id="address-pincode-field" style="width:100%; padding:8px; background:#1C1C1C; border:1px solid rgba(237,217,163,0.2); border-radius:6px; color:#fff;">
+                </div>
+                <div id="address-modal-error" style="color:#E24B4A; font-size:12px; margin-bottom:10px; display:none;"></div>
+                <div style="display:flex; gap:10px; justify-content:flex-end;">
+                    <button id="address-modal-cancel" style="padding:9px 18px; background:transparent; border:1px solid rgba(237,217,163,0.3); color:#EDD9A3; border-radius:6px; cursor:pointer; font-family:inherit;">Cancel</button>
+                    <button id="address-modal-save" style="padding:9px 18px; background:#EDD9A3; border:none; color:#0D0D0D; border-radius:6px; cursor:pointer; font-family:inherit; font-weight:600;">Save Address</button>
+                </div>
+            </div>
+        </div>
+    </section>
+    <script src="account.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>

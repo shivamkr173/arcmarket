@@ -147,6 +147,16 @@
             registerBtn.disabled = false;
         }
     });
+    // ... tera purana register script jaisa hai waisa hi rahega ...
+    // (Aakhri line `});` ke theek niche ye add kar do)
+
+    // --- GOOGLE & GITHUB BUTTONS FIX ---
+    document.querySelectorAll(".co a").forEach(link => {
+        link.addEventListener("click", function(e) {
+            e.preventDefault();
+            alert("OAuth Service Alert:\nSocial Login is temporarily disabled for sandbox environment maintenance. Please register or sign in using standard form credentials.");
+        });
+    });
 </script>
 </body>
 </html>

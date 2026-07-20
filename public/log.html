@@ -68,7 +68,7 @@
     const loginBtn = document.getElementById("login-btn");
 
     loginForm.addEventListener("submit", async function (e) {
-        e.preventDefault(); // form ka default page-reload wala submit rokna hai
+        e.preventDefault(); 
 
         const email = document.getElementById("login-email").value.trim();
         const password = document.getElementById("login-password").value;
@@ -93,7 +93,6 @@
                 return;
             }
 
-            // agar ?redirect= param diya hua hai (add-to-cart se aaye the), wahi wapas bhejo
             const params = new URLSearchParams(window.location.search);
             const redirectTo = params.get("redirect") || "index.html";
             window.location.href = redirectTo;
@@ -103,6 +102,14 @@
             loginBtn.textContent = "Login";
             loginBtn.disabled = false;
         }
+    });
+
+    // --- GOOGLE & GITHUB BUTTONS FIX ---
+    document.querySelectorAll(".co a").forEach(link => {
+        link.addEventListener("click", function(e) {
+            e.preventDefault(); // Default broken navigation ko roko
+            alert("OAuth Service Alert:\nSocial Login is temporarily disabled for sandbox environment maintenance. Please register or sign in using standard form credentials.");
+        });
     });
 </script>
 </body>

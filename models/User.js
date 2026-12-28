@@ -1,22 +1,49 @@
 const mongoose = require("mongoose");
 
-// Yeh schema define karta hai ki ek user document MongoDB me kaisa dikhega
+// User document schema (Customer, Employee, Admin)
 const userSchema = new mongoose.Schema(
   {
     firstName: { type: String, required: true, trim: true },
-    lastName: { type: String, required: true, trim: true },
+    lastName: { type: String, default: "", trim: true },
     email: {
       type: String,
       required: true,
-      unique: true, // ek email se sirf ek hi account bane
+      unique: true,
       lowercase: true,
       trim: true,
     },
-    phone: { type: String, trim: true },
-    gender: { type: String, trim: true },
-    password: { type: String, required: true }, // yahan hamesha HASHED password store hoga, plain text kabhi nahi
+    phone: { type: String, default: "", trim: true },
+    gender: { type: String, default: "", trim: true },
 
-    // profile / address ke extra fields (profile.html me use honge)
+    // Hashed password (optional for accounts created purely via Google/GitHub OAuth)
+    password: { type: String, default: null },
+
+    // Role-based access control (RBAC)
+    role: {
+      type: String,
+      enum: ["customer", "employee", "admin"],
+      default: "customer",
+      index: true,
+    },
+    isActive: { type: Boolean, default: true },
+
+    // OAuth provider links
+    authProvider: {
+      type: String,
+      enum: ["local", "google", "github"],
+      default: "local",
+    },
+    oauth: {
+      googleId: { type: String, default: null, index: true },
+      githubId: { type: String, default: null, index: true },
+    },
+    emailVerified: { type: Boolean, default: false },
+
+    // Forgot-password reset token (stored as SHA-256 hash only)
+    resetPasswordTokenHash: { type: String, default: null },
+    resetPasswordExpiresAt: { type: Date, default: null },
+
+    // Profile / location fields
     city: { type: String, default: "" },
     state: { type: String, default: "" },
     pincode: { type: String, default: "" },
@@ -25,26 +52,23 @@ const userSchema = new mongoose.Schema(
 
     arcPoints: { type: Number, default: 0 },
 
-    // Security settings - 2FA toggles (real settings, saved to DB)
+    // Security settings - 2FA preferences (defaults false until configured)
     twoFactor: {
       authenticatorEnabled: { type: Boolean, default: false },
-      smsEnabled: { type: Boolean, default: true },
-      emailEnabled: { type: Boolean, default: true },
+      smsEnabled: { type: Boolean, default: false },
+      emailEnabled: { type: Boolean, default: false },
     },
 
-    // Recent security activity (login, password change, 2FA toggle, etc.)
-    // Sirf latest 20 events rakhte hain, sabse naya pehle
+    // Recent security activity (latest 20 events, newest first)
     activityLog: [
       {
-        type: { type: String, required: true }, // e.g. "login", "password_changed", "2fa_toggled"
-        meta: { type: String, default: "" }, // extra detail jaise IP/device
+        type: { type: String, required: true },
+        meta: { type: String, default: "" },
         at: { type: Date, default: Date.now },
       },
     ],
 
-    // Wishlist - har item product ka naam/price save karta hai
-    // (product database me nahi hai, isliye name se hi identify karte hain,
-    // jaisa cart.js me bhi karte hain)
+    // Wishlist items
     wishlist: [
       {
         name: { type: String, required: true },
@@ -53,10 +77,10 @@ const userSchema = new mongoose.Schema(
       },
     ],
 
-    // Saved addresses - user multiple address rakh sakta hai, ek default hoga
+    // Saved delivery addresses
     addresses: [
       {
-        label: { type: String, default: "Home" }, // "Home", "Work", etc.
+        label: { type: String, default: "Home" },
         fullName: { type: String, required: true },
         phone: { type: String, required: true },
         line1: { type: String, required: true },
@@ -67,7 +91,7 @@ const userSchema = new mongoose.Schema(
       },
     ],
   },
-  { timestamps: true } // createdAt / updatedAt apne aap add ho jayenge
+  { timestamps: true }
 );
 
 module.exports = mongoose.model("User", userSchema);

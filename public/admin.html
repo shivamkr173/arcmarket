@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <title>ArcMarket — Admin Panel</title>
+  <link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+  <aside class="panel-sidebar">
+    <div class="panel-brand">
+      <a href="index.html"><img src="logo.svg" alt="ArcMarket"></a>
+      <span class="panel-role-tag">Admin Control</span>
+    </div>
+
+    <div class="panel-user">
+      <div class="panel-avatar" id="nav-initials">--</div>
+      <div class="panel-user-meta">
+        <div class="panel-user-name" id="nav-name">Loading...</div>
+        <div class="panel-user-email" id="nav-email"></div>
+      </div>
+    </div>
+
+    <div class="panel-nav-group">
+      <div class="panel-nav-label">Management</div>
+      <button class="panel-nav-item active" data-section="overview">
+        <img src="image/menu.png" alt=""> <span>Overview</span>
+      </button>
+      <button class="panel-nav-item" data-section="users">
+        <img src="image/user (2).png" alt=""> <span>Users &amp; Roles</span>
+      </button>
+      <button class="panel-nav-item" data-section="products">
+        <img src="image/clothes-hanger.png" alt=""> <span>Products Catalog</span>
+      </button>
+      <button class="panel-nav-item" data-section="orders">
+        <img src="image/shopping-bag (2).png" alt=""> <span>All Orders</span>
+      </button>
+    </div>
+
+    <div class="panel-nav-group">
+      <div class="panel-nav-label">Workspace</div>
+      <a class="panel-nav-item" href="employee.html">
+        <img src="image/truck.png" alt=""> <span>Employee View</span>
+      </a>
+      <a class="panel-nav-item" href="profile.html">
+        <img src="image/user (2).png" alt=""> <span>Profile</span>
+      </a>
+      <a class="panel-nav-item" href="security.html">
+        <img src="image/security.png" alt=""> <span>Security</span>
+      </a>
+      <a class="panel-nav-item" href="index.html">
+        <img src="image/shopping-bag.png" alt=""> <span>Storefront</span>
+      </a>
+    </div>
+
+    <div class="panel-signout" id="signout-btn">
+      <img src="image/logout.png" width="16" height="16" alt="">
+      <span>Sign Out</span>
+    </div>
+  </aside>
+
+  <main class="panel-main">
+    <header class="panel-topbar">
+      <div>
+        <h1 class="panel-title" id="nav-greeting">Admin Dashboard</h1>
+        <p class="panel-subtitle">Full platform control over users, staff roles, catalog pricing, and orders</p>
+      </div>
+      <div class="panel-topbar-actions">
+        <button class="btn-outline-gold" id="refresh-btn">Refresh</button>
+        <button class="btn-gold" id="open-add-user-btn">+ Add Staff / User</button>
+        <button class="btn-gold" id="open-add-product-btn">+ Add Product</button>
+      </div>
+    </header>
+
+    <!-- OVERVIEW -->
+    <section class="panel-section active" id="section-overview">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-card-label">Total Revenue</span>
+          <span class="stat-card-value" id="adm-stat-revenue">₹0</span>
+          <span class="stat-card-sub">Excluding cancelled orders</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-label">Total Orders</span>
+          <span class="stat-card-value" id="adm-stat-orders">0</span>
+          <span class="stat-card-sub" id="adm-stat-orders-sub">0 pending</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-label">Customers / Staff</span>
+          <span class="stat-card-value" id="adm-stat-users">0</span>
+          <span class="stat-card-sub" id="adm-stat-users-sub">0 employees · 0 admins</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-label">Active Products</span>
+          <span class="stat-card-value" id="adm-stat-products">0</span>
+          <span class="stat-card-sub">Verified catalog items</span>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-header">
+          <h2 class="panel-card-title">Recent Store Orders</h2>
+          <button class="btn-outline-gold" data-jump="orders">Manage All Orders →</button>
+        </div>
+        <div class="table-wrap">
+          <table class="panel-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="adm-recent-orders-body">
+              <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- USERS & ROLES -->
+    <section class="panel-section" id="section-users">
+      <div class="panel-card">
+        <div class="panel-card-header">
+          <h2 class="panel-card-title">Users &amp; Role Management</h2>
+          <div class="filter-row">
+            <input type="text" class="panel-input" id="adm-user-search" placeholder="Search name or email...">
+            <select class="panel-select" id="adm-user-role-filter">
+              <option value="">All Roles</option>
+              <option value="customer">Customers</option>
+              <option value="employee">Employees</option>
+              <option value="admin">Admins</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="panel-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Provider</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Change Role / Status</th>
+              </tr>
+            </thead>
+            <tbody id="adm-users-body">
+              <tr><td colspan="6" class="empty-state">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="panel-section" id="section-products">
+      <div class="panel-card">
+        <div class="panel-card-header">
+          <h2 class="panel-card-title">Products Catalog CRUD</h2>
+          <div class="filter-row">
+            <input type="text" class="panel-input" id="adm-product-search" placeholder="Search products...">
+            <button class="btn-gold" id="adm-add-product-inline">+ New Product</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="panel-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Page</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adm-products-body">
+              <tr><td colspan="7" class="empty-state">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ORDERS -->
+    <section class="panel-section" id="section-orders">
+      <div class="panel-card">
+        <div class="panel-card-header">
+          <h2 class="panel-card-title">All Orders</h2>
+          <select class="panel-select" id="adm-order-status-filter">
+            <option value="">All Statuses</option>
+            <option value="Processing">Processing</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Shipped">Shipped</option>
+            <option value="Out for Delivery">Out for Delivery</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="panel-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Update</th>
+              </tr>
+            </thead>
+            <tbody id="adm-orders-body">
+              <tr><td colspan="6" class="empty-state">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADD USER MODAL -->
+  <div class="panel-modal-overlay" id="user-modal-overlay">
+    <div class="panel-modal">
+      <h3>Create Staff / User Account</h3>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" id="um-first">
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" id="um-last">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="um-email">
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Role</label>
+          <select id="um-role">
+            <option value="employee">Employee</option>
+            <option value="customer">Customer</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Phone (optional)</label>
+          <input type="text" id="um-phone">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Temporary Password (min 8 chars)</label>
+        <input type="password" id="um-password">
+      </div>
+      <div class="panel-error" id="user-modal-error"></div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+        <button class="btn-outline-gold" id="user-modal-cancel">Cancel</button>
+        <button class="btn-gold" id="user-modal-save">Create Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCT MODAL -->
+  <div class="panel-modal-overlay" id="product-modal-overlay">
+    <div class="panel-modal">
+      <h3 id="pm-title">Add New Product</h3>
+      <input type="hidden" id="pm-id">
+      <div class="form-group">
+        <label>Product Name</label>
+        <input type="text" id="pm-name">
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Price (₹)</label>
+          <input type="number" min="0" id="pm-price">
+        </div>
+        <div class="form-group">
+          <label>Stock</label>
+          <input type="number" min="0" id="pm-stock">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Category</label>
+          <input type="text" id="pm-category" placeholder="Apparel, Watches...">
+        </div>
+        <div class="form-group">
+          <label>Storefront Page</label>
+          <select id="pm-page">
+            <option value="catalog">Catalog</option>
+            <option value="index">Home (index)</option>
+            <option value="new">New Arrivals (new)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="pm-active">
+          <option value="true">Active (Visible)</option>
+          <option value="false">Hidden</option>
+        </select>
+      </div>
+      <div class="panel-error" id="product-modal-error"></div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+        <button class="btn-outline-gold" id="product-modal-cancel">Cancel</button>
+        <button class="btn-gold" id="product-modal-save">Save Product</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="utils.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

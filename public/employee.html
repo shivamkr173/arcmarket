@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <title>ArcMarket — Employee Panel</title>
+  <link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+  <aside class="panel-sidebar">
+    <div class="panel-brand">
+      <a href="index.html"><img src="logo.svg" alt="ArcMarket"></a>
+      <span class="panel-role-tag">Employee Panel</span>
+    </div>
+
+    <div class="panel-user">
+      <div class="panel-avatar" id="nav-initials">--</div>
+      <div class="panel-user-meta">
+        <div class="panel-user-name" id="nav-name">Loading...</div>
+        <div class="panel-user-email" id="nav-email"></div>
+      </div>
+    </div>
+
+    <div class="panel-nav-group">
+      <div class="panel-nav-label">Operations</div>
+      <button class="panel-nav-item active" data-section="overview">
+        <img src="image/menu.png" alt=""> <span>Overview</span>
+      </button>
+      <button class="panel-nav-item" data-section="orders">
+        <img src="image/shopping-bag (2).png" alt=""> <span>Order Fulfillment</span>
+      </button>
+      <button class="panel-nav-item" data-section="inventory">
+        <img src="image/truck.png" alt=""> <span>Inventory &amp; Stock</span>
+      </button>
+      <button class="panel-nav-item" data-section="customers">
+        <img src="image/user (2).png" alt=""> <span>Customers</span>
+      </button>
+    </div>
+
+    <div class="panel-nav-group">
+      <div class="panel-nav-label">Account</div>
+      <a class="panel-nav-item" id="admin-switch-link" href="admin.html" style="display:none;">
+        <img src="image/security.png" alt=""> <span>Admin Panel</span>
+      </a>
+      <a class="panel-nav-item" href="profile.html">
+        <img src="image/user (2).png" alt=""> <span>Profile</span>
+      </a>
+      <a class="panel-nav-item" href="security.html">
+        <img src="image/security.png" alt=""> <span>Security</span>
+      </a>
+      <a class="panel-nav-item" href="index.html">
+        <img src="image/shopping-bag.png" alt=""> <span>Storefront</span>
+      </a>
+    </div>
+
+    <div class="panel-signout" id="signout-btn">
+      <img src="image/logout.png" width="16" height="16" alt="">
+      <span>Sign Out</span>
+    </div>
+  </aside>
+
+  <main class="panel-main">
+    <header class="panel-topbar">
+      <div>
+        <h1 class="panel-title" id="nav-greeting">Employee Operations</h1>
+        <p class="panel-subtitle">Manage order fulfillment, shipping updates, and product stock levels</p>
+      </div>
+      <div class="panel-topbar-actions">
+        <button class="btn-outline-gold" id="refresh-btn">Refresh Data</button>
+      </div>
+    </header>
+
+    <!-- OVERVIEW -->
+    <section class="panel-section active" id="section-overview">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-card-label">Pending Orders</span>
+          <span class="stat-card-value" id="emp-stat-pending">0</span>
+          <span class="stat-card-sub">Processing &amp; Confirmed</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-label">In Transit</span>
+          <span class="stat-card-value" id="emp-stat-transit">0</span>
+          <span class="stat-card-sub">Shipped &amp; Out for Delivery</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-label">Delivered</span>
+          <span class="stat-card-value" id="emp-stat-delivered">0</span>
+          <span class="stat-card-sub">Completed orders</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-label">Low Stock Alerts</span>
+          <span class="stat-card-value" id="emp-stat-lowstock">0</span>
+          <span class="stat-card-sub">10 units or fewer</span>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-header">
+          <h2 class="panel-card-title">Low Stock Products</h2>
+          <button class="btn-outline-gold" data-jump="inventory">Manage Inventory →</button>
+        </div>
+        <div class="table-wrap">
+          <table class="panel-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock Left</th>
+              </tr>
+            </thead>
+            <tbody id="emp-lowstock-body">
+              <tr><td colspan="4" class="empty-state">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ORDERS -->
+    <section class="panel-section" id="section-orders">
+      <div class="panel-card">
+        <div class="panel-card-header">
+          <h2 class="panel-card-title">Order Fulfillment Queue</h2>
+          <div class="filter-row">
+            <input type="text" class="panel-input" id="emp-order-search" placeholder="Search order ID, customer, product...">
+            <select class="panel-select" id="emp-order-status-filter">
+              <option value="">All Statuses</option>
+              <option value="Processing">Processing</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Out for Delivery">Out for Delivery</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="panel-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Update Status</th>
+              </tr>
+            </thead>
+            <tbody id="emp-orders-body">
+              <tr><td colspan="6" class="empty-state">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- INVENTORY -->
+    <section class="panel-section" id="section-inventory">
+      <div class="panel-card">
+        <div class="panel-card-header">
+          <h2 class="panel-card-title">Inventory &amp; Stock Control</h2>
+          <input type="text" class="panel-input" id="emp-product-search" placeholder="Filter products...">
+        </div>
+        <div class="table-wrap">
+          <table class="panel-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Visibility</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="emp-products-body">
+              <tr><td colspan="6" class="empty-state">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUSTOMERS -->
+    <section class="panel-section" id="section-customers">
+      <div class="panel-card">
+        <div class="panel-card-header">
+          <h2 class="panel-card-title">Customer Directory (Read-Only)</h2>
+          <input type="text" class="panel-input" id="emp-customer-search" placeholder="Search name or email...">
+        </div>
+        <div class="table-wrap">
+          <table class="panel-table">
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Location</th>
+                <th>Orders</th>
+                <th>Total Spent</th>
+              </tr>
+            </thead>
+            <tbody id="emp-customers-body">
+              <tr><td colspan="6" class="empty-state">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="utils.js"></script>
+  <script src="employee.js"></script>
+</body>
+</html>

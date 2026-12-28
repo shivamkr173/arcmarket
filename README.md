@@ -126,3 +126,24 @@ Both buttons on `log.html` and `register.html` are wired to real server-side OAu
 - XSS escaping (`ArcUtils.escapeHtml`) across all dynamic DOM renders and strict safe-redirect validation on login.
 - Rate limiting on login, register, password reset, and password change endpoints.
 - Basic HTTP security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`).
+
+---
+
+## Startup Production Launch & Money Settlement Guide
+
+### Where Does Customer Payment Money Go?
+ArcMarket does **not** hold customer money in MongoDB or inside your server code. The real startup flow is:
+
+1. **Online Payments (UPI / Credit Card / Debit Card / Net Banking):**
+   - Customer pays inside **Razorpay Checkout** → money goes to Razorpay's RBI-regulated nodal account → automatically settles into **your linked Bank Account** in **T+2 business days** (minus ~2% + GST gateway fee).
+   - Set these 3 Render Environment Variables to switch from Sandbox to **Live Money Settlement**:
+     - `RAZORPAY_KEY_ID`
+     - `RAZORPAY_KEY_SECRET`
+     - `RAZORPAY_WEBHOOK_SECRET` (Webhook URL: `https://your-app.onrender.com/api/payments/razorpay/webhook`)
+2. **Cash on Delivery (COD):**
+   - Your courier partner (e.g. Shiprocket / Delhivery) collects cash from the customer and remits COD payout to your bank account weekly (usually T+7). Mark orders `Paid` in **Admin → Payments & Bank** once remitted (or automatic on `Delivered` in Employee Panel).
+3. **Startup Compliance Checklist (Required for Razorpay KYC):**
+   - Business/Personal **PAN**, Aadhaar, and **Bank Account** (Current account recommended once registered as Proprietorship/Pvt Ltd/LLP).
+   - **Legal pages included:** `/legal.html` (`#privacy`, `#terms`, `#shipping`, `#refund`, `#contact`) — submit these URLs during Razorpay KYC.
+   - **Accounting Exports:** Download **Users**, **Orders**, and **Payments** CSVs directly from **Admin Panel** (`↓ Export CSV`).
+   - **Password Security:** All passwords are one-way encrypted using **bcrypt**; Admins can inspect every user's profile, addresses, orders, payment IDs, verification flags, and audit history — **never** plain passwords.

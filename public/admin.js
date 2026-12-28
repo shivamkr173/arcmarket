@@ -68,7 +68,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   async function loadAll() {
     try {
-      const [ovRes, usersRes, prodRes, ordRes, coupRes, revRes, notifRes, auditRes] = await Promise.all([
+      const [ovRes, usersRes, prodRes, ordRes, coupRes, revRes, notifRes, auditRes, payRes] = await Promise.all([
         fetch("/api/admin/overview"),
         fetch("/api/admin/users"),
         fetch("/api/admin/products"),
@@ -77,6 +77,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         fetch("/api/admin/reviews"),
         fetch("/api/admin/notifications"),
         fetch("/api/admin/audit"),
+        fetch("/api/admin/payments"),
       ]);
 
       if (ovRes.ok) {
@@ -134,6 +135,9 @@ document.addEventListener("DOMContentLoaded", async function () {
         allAuditLogs = (await auditRes.json()).logs || [];
         renderAuditLogs();
       }
+      if (payRes.ok) {
+        renderPayments(await payRes.json());
+      }
     } catch (err) {
       console.error("Admin load error:", err);
       showToast("Failed to load admin data");
@@ -148,7 +152,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const filtered = allUsers.filter((u) => {
       if (roleFilter && u.role !== roleFilter) return false;
       if (!q) return true;
-      return `${u.firstName} ${u.lastName} ${u.email}`.toLowerCase().includes(q);
+      return `${u.firstName} ${u.lastName} ${u.email} ${u.phone || ""} ${u.city || ""}`.toLowerCase().includes(q);
     });
 
     if (!filtered.length) {
@@ -161,13 +165,33 @@ document.addEventListener("DOMContentLoaded", async function () {
         const isSelf = String(u._id) === currentAdminId;
         const roleBadge = `badge-role-${u.role || "customer"}`;
         const isActive = u.isActive !== false;
+        const loc = [u.city, u.state].filter(Boolean).join(", ") || "—";
+        const verBadges = [
+          u.emailVerified ? "Email ✓" : "Email —",
+          u.phoneVerified ? "Phone ✓" : "Phone —",
+        ].join(" · ");
         return `
           <tr>
-            <td>${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)} ${isSelf ? '<small style="color:var(--gold)">(You)</small>' : ""}</td>
-            <td>${escapeHtml(u.email)}</td>
-            <td>${escapeHtml(u.authProvider || "local")}</td>
-            <td><span class="status-badge ${roleBadge}">${escapeHtml(u.role || "customer")}</span></td>
-            <td><span class="status-badge ${isActive ? "badge-active" : "badge-suspended"}">${isActive ? "Active" : "Suspended"}</span></td>
+            <td>
+              <strong>${escapeHtml(u.firstName)} ${escapeHtml(u.lastName || "")}</strong> ${isSelf ? '<small style="color:var(--gold)">(You)</small>' : ""}<br>
+              <small style="color:var(--text-muted)">${escapeHtml(u.email)}</small>
+            </td>
+            <td>
+              ${escapeHtml(u.phone || "—")}<br>
+              <small style="color:var(--text-muted)">${escapeHtml(loc)}</small>
+            </td>
+            <td>
+              <strong>${Number(u.orderCount || 0)} orders</strong><br>
+              <small style="color:var(--gold);">${formatPrice(u.totalSpent || 0)}</small>
+            </td>
+            <td>
+              <small style="color:var(--text-muted);">${escapeHtml(verBadges)}</small><br>
+              <small style="color:#7ad37d;">🔒 ${escapeHtml(u.passwordStatus || "bcrypt")}</small>
+            </td>
+            <td>
+              <span class="status-badge ${roleBadge}">${escapeHtml(u.role || "customer")}</span><br>
+              <span class="status-badge ${isActive ? "badge-active" : "badge-suspended"}" style="margin-top:4px;">${isActive ? "Active" : "Suspended"}</span>
+            </td>
             <td>
               <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                 <select class="panel-select adm-role-select" data-id="${escapeHtml(u._id)}" ${isSelf ? "disabled" : ""}>
@@ -300,16 +324,23 @@ document.addEventListener("DOMContentLoaded", async function () {
         const opts = ORDER_STATUSES.map(
           (st) => `<option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>`
         ).join("");
+        const addr = o.shippingAddress || {};
+        const fullAddr = [addr.line1, addr.city, addr.state, addr.pincode].filter(Boolean).join(", ");
         return `
           <tr>
-            <td><a href="order.html?id=${escapeHtml(o._id)}" style="color:var(--gold); text-decoration:underline;"><strong>${escapeHtml(o.orderNumber || "#" + o._id.slice(-6).toUpperCase())}</strong></a><br><small style="color:var(--text-muted)">${formatDate(o.createdAt)}</small></td>
-            <td>${escapeHtml(o.user?.firstName || "Customer")} ${escapeHtml(o.user?.lastName || "")}<br><small style="color:var(--text-muted)">${escapeHtml(o.user?.email || "")}</small></td>
+            <td><a href="order.html?id=${escapeHtml(o._id)}" style="color:var(--gold); text-decoration:underline;"><strong>${escapeHtml(o.orderNumber || "#" + o._id.slice(-6).toUpperCase())}</strong></a><br><small style="color:var(--text-muted)">${formatDate(o.createdAt, true)}</small></td>
+            <td style="min-width:220px;">
+              <strong>${escapeHtml(addr.fullName || o.user?.firstName || "Customer")}</strong><br>
+              <small style="color:var(--text-muted)">${escapeHtml(o.user?.email || "")} · ${escapeHtml(addr.phone || o.user?.phone || "")}</small><br>
+              <small style="color:rgba(245,245,240,0.8);">${escapeHtml(fullAddr || "—")}</small>
+            </td>
             <td>${itemsText}</td>
             <td>${formatPrice(o.total)}<br><small style="color:var(--text-muted)">${escapeHtml(o.paymentMethod || "COD")} · ${escapeHtml(o.paymentStatus || "Pending")}${o.paymentId ? `<br>${escapeHtml(o.paymentId)}` : ""}</small></td>
             <td><span class="status-badge ${statusClass(o.status)}">${escapeHtml(o.status)}</span></td>
             <td>
-              <div style="display:flex; gap:6px;">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <select class="panel-select adm-ord-select" data-id="${escapeHtml(o._id)}">${opts}</select>
+                <input type="text" class="panel-input adm-ord-track" data-id="${escapeHtml(o._id)}" value="${escapeHtml(o.trackingId || "")}" placeholder="Tracking ID" style="width:115px;">
                 <button class="btn-gold adm-ord-save" data-id="${escapeHtml(o._id)}">Save</button>
               </div>
             </td>
@@ -322,10 +353,11 @@ document.addEventListener("DOMContentLoaded", async function () {
       btn.addEventListener("click", async () => {
         const id = btn.dataset.id;
         const status = body.querySelector(`.adm-ord-select[data-id="${id}"]`).value;
+        const trackingId = body.querySelector(`.adm-ord-track[data-id="${id}"]`)?.value.trim() || "";
         const res = await fetch(`/api/admin/orders/${id}/status`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status }),
+          body: JSON.stringify({ status, trackingId }),
         });
         if (res.ok) {
           showToast(`Order marked ${status}`);
@@ -693,6 +725,88 @@ document.addEventListener("DOMContentLoaded", async function () {
         ${(u.activityLog || []).slice(0, 8).map((a) => `<div style="font-size:11px; color:var(--text-muted);">• <strong style="color:var(--text);">${escapeHtml(a.type)}</strong> — ${escapeHtml(a.meta)} (${formatDate(a.at, true)})</div>`).join("") || '<div style="color:var(--text-muted);">No activity yet.</div>'}
       </div>
     `;
+  }
+
+  // Payments & Settlements Ledger
+  function renderPayments(data) {
+    if (!data) return;
+    const s = data.summary || {};
+    const g = data.gateway || {};
+    document.getElementById("pay-stat-gross").textContent = formatPrice(s.grossRevenue || 0);
+    document.getElementById("pay-stat-online").textContent = formatPrice(s.paidOnline || 0);
+    document.getElementById("pay-stat-cod").textContent = formatPrice(s.pendingCod || 0);
+    document.getElementById("pay-stat-cod-sub").textContent = `${formatPrice(s.paidCod || 0)} COD collected`;
+    document.getElementById("pay-stat-net").textContent = formatPrice(s.estimatedNetSettlement || 0);
+    document.getElementById("pay-stat-fee").textContent = `Est. fee ${formatPrice(s.estimatedGatewayFee || 0)} · Refunded ${formatPrice(s.refundedAmount || 0)}`;
+
+    const badge = document.getElementById("pay-gateway-badge");
+    badge.textContent = g.razorpayConfigured ? "Live Razorpay Connected" : "Sandbox Demo Mode";
+    badge.className = `status-badge ${g.razorpayConfigured ? "badge-active" : "badge-pending"}`;
+
+    document.getElementById("pay-gateway-info").innerHTML = `
+      <strong>Flow of Money:</strong> Customer → <strong>${g.razorpayConfigured ? "Razorpay Payment Gateway (Live)" : "ArcPay Sandbox (Demo — no real money)"}</strong> → <strong>Your Linked Business Current Bank Account</strong> (Razorpay settles automatically in <strong>T+2 business days</strong> after KYC).<br>
+      <strong>Business:</strong> ${escapeHtml(g.businessName)} · <strong>Email:</strong> ${escapeHtml(g.businessEmail)} · <strong>GSTIN:</strong> ${escapeHtml(g.businessGstin)}<br>
+      <strong>Razorpay Webhook URL:</strong> <code style="color:var(--gold);">${escapeHtml(g.webhookUrl)}</code> (${g.webhookConfigured ? "Webhook Secret ✓" : "Set RAZORPAY_WEBHOOK_SECRET in Render"})
+    `;
+
+    const body = document.getElementById("adm-payments-body");
+    const txns = data.transactions || [];
+    if (!txns.length) {
+      body.innerHTML = '<tr><td colspan="6" class="empty-state">No transactions yet.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = txns
+      .map((t) => {
+        const payMeta = t.paymentMeta?.cardLast4
+          ? `${t.paymentMeta.cardBrand || "Card"} •••• ${t.paymentMeta.cardLast4}`
+          : t.paymentMeta?.bankName
+          ? t.paymentMeta.bankName
+          : t.paymentMeta?.upiId || "";
+        const stCls =
+          t.paymentStatus === "Paid" ? "badge-active" : t.paymentStatus === "Refunded" ? "badge-cancelled" : "badge-pending";
+        return `
+          <tr>
+            <td>
+              <a href="order.html?id=${escapeHtml(t._id)}" style="color:var(--gold); text-decoration:underline;"><strong>${escapeHtml(t.orderNumber)}</strong></a><br>
+              <small style="color:var(--text-muted)">${escapeHtml(t.paymentId || t.paymentProvider)}</small>
+            </td>
+            <td>
+              ${escapeHtml(t.customerName)}<br>
+              <small style="color:var(--text-muted)">${escapeHtml(t.customerPhone)} · ${escapeHtml(t.shippingAddress?.city || "—")}</small>
+            </td>
+            <td>
+              <strong>${escapeHtml(t.paymentMethod)}</strong><br>
+              <small style="color:var(--text-muted)">${escapeHtml(payMeta || t.paymentProvider)}</small>
+            </td>
+            <td><strong>${formatPrice(t.total)}</strong><br><small style="color:var(--text-muted)">${formatDate(t.createdAt)}</small></td>
+            <td><span class="status-badge ${stCls}">${escapeHtml(t.paymentStatus)}</span></td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${t.paymentStatus !== "Paid" ? `<button class="btn-outline-gold pay-mark-btn" data-id="${escapeHtml(t._id)}" data-status="Paid">Mark Paid</button>` : ""}
+                ${t.paymentStatus === "Paid" ? `<button class="btn-danger-outline pay-mark-btn" data-id="${escapeHtml(t._id)}" data-status="Refunded">Refund</button>` : ""}
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    body.querySelectorAll(".pay-mark-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const res = await fetch(`/api/admin/payments/${btn.dataset.id}/status`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ paymentStatus: btn.dataset.status }),
+        });
+        if (res.ok) {
+          showToast(`Payment marked ${btn.dataset.status}`);
+          await loadAll();
+        } else {
+          showToast("Could not update payment status");
+        }
+      });
+    });
   }
 
   document.getElementById("adm-audit-search")?.addEventListener("input", renderAuditLogs);

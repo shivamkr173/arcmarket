@@ -39,8 +39,11 @@
       <button class="panel-nav-item" data-section="orders">
         <img src="image/shopping-bag (2).png" alt=""> <span>All Orders</span>
       </button>
+      <button class="panel-nav-item" data-section="payments">
+        <img src="image/credit-card (1).png" alt=""> <span>Payments &amp; Bank</span>
+      </button>
       <button class="panel-nav-item" data-section="coupons">
-        <img src="image/credit-card (1).png" alt=""> <span>Coupons</span>
+        <img src="image/star (1).png" alt=""> <span>Coupons</span>
       </button>
       <button class="panel-nav-item" data-section="reviews">
         <img src="image/star (1).png" alt=""> <span>Reviews</span>
@@ -141,27 +144,31 @@
     <section class="panel-section" id="section-users">
       <div class="panel-card">
         <div class="panel-card-header">
-          <h2 class="panel-card-title">Users &amp; Role Management</h2>
+          <h2 class="panel-card-title">Users &amp; CRM Directory</h2>
           <div class="filter-row">
-            <input type="text" class="panel-input" id="adm-user-search" placeholder="Search name or email...">
+            <input type="text" class="panel-input" id="adm-user-search" placeholder="Search name, email, phone, city...">
             <select class="panel-select" id="adm-user-role-filter">
               <option value="">All Roles</option>
               <option value="customer">Customers</option>
               <option value="employee">Employees</option>
               <option value="admin">Admins</option>
             </select>
+            <a href="/api/admin/export/users" class="btn-outline-gold">↓ Export CSV</a>
           </div>
+        </div>
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">
+          🔒 Security: All passwords are encrypted with <strong>bcrypt</strong> hashing and are never visible or recoverable — even to Admins.
         </div>
         <div class="table-wrap">
           <table class="panel-table">
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Provider</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Change Role / Status</th>
+                <th>Customer</th>
+                <th>Contact &amp; Location</th>
+                <th>Orders / Spent</th>
+                <th>Security</th>
+                <th>Role / Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody id="adm-users-body">
@@ -207,31 +214,92 @@
     <section class="panel-section" id="section-orders">
       <div class="panel-card">
         <div class="panel-card-header">
-          <h2 class="panel-card-title">All Orders</h2>
-          <select class="panel-select" id="adm-order-status-filter">
-            <option value="">All Statuses</option>
-            <option value="Processing">Processing</option>
-            <option value="Confirmed">Confirmed</option>
-            <option value="Shipped">Shipped</option>
-            <option value="Out for Delivery">Out for Delivery</option>
-            <option value="Delivered">Delivered</option>
-            <option value="Cancelled">Cancelled</option>
-          </select>
+          <h2 class="panel-card-title">All Orders &amp; Delivery Addresses</h2>
+          <div class="filter-row">
+            <select class="panel-select" id="adm-order-status-filter">
+              <option value="">All Statuses</option>
+              <option value="Processing">Processing</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Out for Delivery">Out for Delivery</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <a href="/api/admin/export/orders" class="btn-outline-gold">↓ Export CSV</a>
+          </div>
         </div>
         <div class="table-wrap">
           <table class="panel-table">
             <thead>
               <tr>
-                <th>Order</th>
-                <th>Customer</th>
+                <th>Order ID</th>
+                <th>Customer &amp; Delivery Address</th>
                 <th>Items</th>
-                <th>Total</th>
+                <th>Total / Payment</th>
                 <th>Status</th>
-                <th>Update</th>
+                <th>Update Status &amp; Tracking</th>
               </tr>
             </thead>
             <tbody id="adm-orders-body">
               <tr><td colspan="6" class="empty-state">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAYMENTS & SETTLEMENTS -->
+    <section class="panel-section" id="section-payments">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-card-label">Gross Revenue</span>
+          <span class="stat-card-value" id="pay-stat-gross">₹0</span>
+          <span class="stat-card-sub">All non-cancelled orders</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-label">Paid Online (Gateway)</span>
+          <span class="stat-card-value" id="pay-stat-online">₹0</span>
+          <span class="stat-card-sub">UPI / Card / NetBanking</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-label">Pending COD</span>
+          <span class="stat-card-value" id="pay-stat-cod">₹0</span>
+          <span class="stat-card-sub" id="pay-stat-cod-sub">Collected on delivery</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-label">Est. Net Settlement</span>
+          <span class="stat-card-value" id="pay-stat-net">₹0</span>
+          <span class="stat-card-sub" id="pay-stat-fee">After ~2.36% gateway fee</span>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-header">
+          <h2 class="panel-card-title">Where Does the Money Go? (Gateway &amp; Bank Settlement)</h2>
+          <span class="status-badge badge-role-admin" id="pay-gateway-badge">Checking...</span>
+        </div>
+        <div id="pay-gateway-info" style="font-size:13px; color:var(--text-muted); line-height:1.6;">Loading settlement setup...</div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-card-header">
+          <h2 class="panel-card-title">Transaction Ledger</h2>
+          <a href="/api/admin/export/payments" class="btn-outline-gold">↓ Export Accounting CSV</a>
+        </div>
+        <div class="table-wrap">
+          <table class="panel-table">
+            <thead>
+              <tr>
+                <th>Order / Txn ID</th>
+                <th>Customer &amp; City</th>
+                <th>Method</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adm-payments-body">
+              <tr><td colspan="6" class="empty-state">Loading transactions...</td></tr>
             </tbody>
           </table>
         </div>

@@ -2,21 +2,27 @@
 // Cart data localStorage me store hota hai, taaki page refresh/reload hone par bhi cart items safe rahein.
 
 document.addEventListener("DOMContentLoaded", function () {
+  const esc = window.ArcUtils ? window.ArcUtils.escapeHtml : (v) => String(v ?? "");
   const CART_KEY = "arcmarket_cart";
   let isLoggedIn = false; // page load ke time backend se pata karenge
+  let currentUserRole = "customer";
   let wishlistNames = []; // current user ki wishlist me kaunse product names hain
 
   // page load hote hi check karo user login hai ya nahi
   // (taaki "user" icon, add-to-cart aur wishlist teeno ko pata ho)
   fetch("/api/me")
-    .then((res) => {
+    .then(async (res) => {
       isLoggedIn = res.ok;
-      // agar login hai, "user" icon click karne par account/dashboard khule, login page nahi
-      const userIconLink = document.querySelector(".user a");
-      if (isLoggedIn && userIconLink) {
-        userIconLink.setAttribute("href", "dashboard.html");
-      }
       if (isLoggedIn) {
+        const data = await res.json();
+        currentUserRole = data.user?.role || "customer";
+        const targetPanel = window.ArcUtils
+          ? window.ArcUtils.defaultPageForRole(currentUserRole)
+          : "dashboard.html";
+        const userIconLink = document.querySelector(".user a");
+        if (userIconLink) {
+          userIconLink.setAttribute("href", targetPanel);
+        }
         loadWishlistState();
       }
     })
@@ -97,8 +103,8 @@ document.addEventListener("DOMContentLoaded", function () {
         return `
           <div class="cart-item-row" data-index="${index}">
             <div class="cart-item-info">
-              <div class="cart-item-name">${item.name}</div>
-              <div class="cart-item-meta">Qty: ${item.qty} × ${formatPrice(item.price)}</div>
+              <div class="cart-item-name">${esc(item.name)}</div>
+              <div class="cart-item-meta">Qty: ${Number(item.qty)} × ${formatPrice(item.price)}</div>
             </div>
             <button class="cart-item-remove" data-index="${index}">Remove</button>
           </div>
@@ -322,7 +328,7 @@ document.addEventListener("DOMContentLoaded", function () {
       .map(
         (item) => `
           <div class="checkout-summary-row">
-            <span>${item.name} × ${item.qty}</span>
+            <span>${esc(item.name)} × ${Number(item.qty)}</span>
             <span>${formatPrice(item.price * item.qty)}</span>
           </div>
         `
@@ -333,11 +339,11 @@ document.addEventListener("DOMContentLoaded", function () {
       .map(
         (addr, idx) => `
           <label class="checkout-address-option ${idx === 0 ? "selected" : ""}">
-            <input type="radio" name="checkout-address" value="${addr._id}" ${idx === 0 ? "checked" : ""}>
+            <input type="radio" name="checkout-address" value="${esc(addr._id)}" ${idx === 0 ? "checked" : ""}>
             <span>
-              <strong>${addr.fullName}</strong> (${addr.label || "Home"})<br>
-              ${addr.line1}, ${addr.city}, ${addr.state} — ${addr.pincode}<br>
-              ${addr.phone}
+              <strong>${esc(addr.fullName)}</strong> (${esc(addr.label || "Home")})<br>
+              ${esc(addr.line1)}, ${esc(addr.city)}, ${esc(addr.state)} — ${esc(addr.pincode)}<br>
+              ${esc(addr.phone)}
             </span>
           </label>
         `
@@ -492,7 +498,9 @@ document.addEventListener("DOMContentLoaded", function () {
         overlay.remove();
         showToast("Order placed! Redirecting");
         setTimeout(() => {
-          window.location.href = "dashboard.html";
+          window.location.href = window.ArcUtils
+            ? window.ArcUtils.defaultPageForRole(currentUserRole)
+            : "dashboard.html";
         }, 1200);
       } catch (err) {
         errorEl.textContent = "Server se connect nahi ho paaya. Dubara try karo.";

@@ -1,12 +1,10 @@
-// ArcMarket Dashboard - real data ke saath
-// Yeh script dashboard.html me account.js ke baad load hota hai.
-// Kaam: orders, wishlist, addresses, arc points - sab backend se laa ke render karta hai.
-
+// ArcMarket Customer Dashboard — connected to live backend APIs with XSS escaping
 document.addEventListener("DOMContentLoaded", async function () {
-  const CART_KEY = "arcmarket_cart"; // index.html ke cart.js jaisa hi key, taaki dono sync rahein
+  const CART_KEY = "arcmarket_cart";
+  const esc = window.ArcUtils.escapeHtml;
 
   function formatPrice(num) {
-    return "₹" + Number(num).toLocaleString("en-IN");
+    return "₹" + Number(num || 0).toLocaleString("en-IN");
   }
 
   function formatDate(dateStr) {
@@ -14,9 +12,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
   }
 
-  // ---------------------------------------------------------
-  // Saara data ek saath load karo: user, orders, wishlist, addresses
-  // ---------------------------------------------------------
   let user, orders, wishlist, addresses;
 
   try {
@@ -41,10 +36,10 @@ document.addEventListener("DOMContentLoaded", async function () {
     return;
   }
 
-  // ---------------------------------------------------------
-  // STATS CARDS (Total Orders, Total Spent, Wishlist, Arc Points)
-  // ---------------------------------------------------------
-  const totalSpent = orders.reduce((sum, o) => sum + o.total, 0);
+  // STATS CARDS
+  const totalSpent = orders
+    .filter((o) => o.status !== "Cancelled")
+    .reduce((sum, o) => sum + Number(o.total || 0), 0);
 
   document.getElementById("stat-orders").textContent = orders.length;
   document.getElementById("stat-orders-sub").textContent =
@@ -52,23 +47,24 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   document.getElementById("stat-spent").textContent = formatPrice(totalSpent);
   document.getElementById("stat-spent-sub").textContent =
-    orders.length > 0 ? "Across all orders" : "Start shopping to see stats";
+    orders.length > 0 ? "Across active orders" : "Start shopping to see stats";
 
   document.getElementById("stat-wishlist").textContent = wishlist.length;
   document.getElementById("stat-wishlist-sub").textContent =
     wishlist.length > 0 ? `${wishlist.length} item(s) saved` : "No items saved yet";
 
-  document.getElementById("stat-points").textContent = user.arcPoints.toLocaleString("en-IN");
+  const pts = Number(user.arcPoints || 0);
+  document.getElementById("stat-points").textContent = pts.toLocaleString("en-IN");
+  const pointsTotalEl = document.getElementById("points-total");
+  if (pointsTotalEl) pointsTotalEl.textContent = pts.toLocaleString("en-IN");
 
-  // ---------------------------------------------------------
   // RECENT ORDERS LIST
-  // ---------------------------------------------------------
   const ordersListEl = document.getElementById("recent-orders-list");
   if (orders.length === 0) {
     ordersListEl.innerHTML = `
       <div class="iner" style="border-bottom: none;">
         <span class="des" style="color: aliceblue; margin-left: 35px; position: relative; top: 30px;">
-          Koi order nahi hai abhi - shopping shuru karo!
+          No orders yet — start shopping!
         </span>
       </div>
     `;
@@ -77,34 +73,38 @@ document.addEventListener("DOMContentLoaded", async function () {
       .slice(0, 4)
       .map((order, idx) => {
         const isLast = idx === Math.min(orders.length, 4) - 1;
-        const firstItemName = order.items[0].name;
-        const extraCount = order.items.length - 1;
-        const label = extraCount > 0 ? `${firstItemName} +${extraCount} more` : firstItemName;
+        const firstItemName = order.items?.[0]?.name || "Order item";
+        const extraCount = (order.items?.length || 1) - 1;
+        const label = extraCount > 0 ? `${esc(firstItemName)} +${extraCount} more` : esc(firstItemName);
         const statusColor =
-          order.status === "Delivered" ? "" : order.status === "Shipped" ? "color: gold;" : "color: orange;";
+          order.status === "Delivered"
+            ? "color: #4CAF50;"
+            : order.status === "Cancelled"
+            ? "color: #E24B4A;"
+            : order.status === "Shipped" || order.status === "Out for Delivery"
+            ? "color: gold;"
+            : "color: orange;";
 
         return `
           <div class="iner" ${isLast ? 'style="border-bottom: none;"' : ""}>
-            <span class="i"><img src="image/shopping-bag (2).png" width="30"></span>
+            <span class="i"><img src="image/shopping-bag (2).png" width="30" alt=""></span>
             <span class="des">${label}</span><br>
-            <span class="dis">#${order._id.slice(-6).toUpperCase()} · ${formatDate(order.createdAt)}</span><br>
+            <span class="dis">#${esc(order._id.slice(-6).toUpperCase())} · ${formatDate(order.createdAt)}</span><br>
             <span class="pri">${formatPrice(order.total)}</span><br>
-            <span class="del" style="${statusColor}">${order.status}</span>
+            <span class="del" style="${statusColor}">${esc(order.status)}</span>
           </div>
         `;
       })
       .join("");
   }
 
-  // ---------------------------------------------------------
   // WISHLIST LIST
-  // ---------------------------------------------------------
   const wishlistListEl = document.getElementById("wishlist-list");
   if (wishlist.length === 0) {
     wishlistListEl.innerHTML = `
       <div class="iner" style="border-bottom: none;">
         <span class="des" style="color: aliceblue; margin-left: 35px; position: relative; top: 30px;">
-          Wishlist khaali hai - heart icon dabao kisi product pe!
+          Wishlist is empty — tap the heart icon on any product!
         </span>
       </div>
     `;
@@ -114,27 +114,23 @@ document.addEventListener("DOMContentLoaded", async function () {
       .map(
         (item) => `
           <div class="iner" style="height: 120px;">
-            <span class="i" style="top: 50px;"><img src="image/heart (2).png" width="30"></span>
-            <span class="des" style="top: 40px;">${item.name}</span><br>
+            <span class="i" style="top: 50px;"><img src="image/heart (2).png" width="30" alt=""></span>
+            <span class="des" style="top: 40px;">${esc(item.name)}</span><br>
             <span class="pri1">${formatPrice(item.price)}</span><br>
-            <button class="add-bag" data-name="${item.name}" data-price="${item.price}">+ Add to bag</button>
+            <button class="add-bag" data-name="${esc(item.name)}" data-price="${Number(item.price)}">+ Add to bag</button>
           </div>
         `
       )
       .join("");
 
-    // wishlist ke "+ Add to bag" buttons ko cart me daalne ke liye wire karo
     wishlistListEl.querySelectorAll(".add-bag").forEach((btn) => {
       btn.addEventListener("click", function () {
         const name = this.dataset.name;
         const price = Number(this.dataset.price);
         const cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
         const existing = cart.find((c) => c.name === name);
-        if (existing) {
-          existing.qty += 1;
-        } else {
-          cart.push({ name, price, qty: 1 });
-        }
+        if (existing) existing.qty += 1;
+        else cart.push({ name, price, qty: 1 });
         localStorage.setItem(CART_KEY, JSON.stringify(cart));
         this.textContent = "Added ✓";
         setTimeout(() => {
@@ -144,51 +140,38 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
   }
 
-  // ---------------------------------------------------------
-  // ORDER TRACKING (sabse recent order dikhao)
-  // ---------------------------------------------------------
+  // ORDER TRACKING (supports all 5 fulfillment stages + Cancelled)
   if (orders.length > 0) {
     const latest = orders[0];
     document.getElementById("track-title").textContent =
       "Order Tracking — #" + latest._id.slice(-6).toUpperCase();
     document.getElementById("track-sub").textContent =
-      latest.items[0].name + (latest.items.length > 1 ? ` +${latest.items.length - 1} more` : "");
+      (latest.items?.[0]?.name || "Order") +
+      ((latest.items?.length || 1) > 1 ? ` +${latest.items.length - 1} more` : "") +
+      ` (${latest.status})`;
 
-    document.getElementById("track-date-ordered").textContent = formatDate(latest.createdAt);
-    // Simple honest simulation: hum real fulfillment track nahi karte, isliye
-    // sirf "Ordered" stage ki real date dikhate hain, baaki stages status ke hisaab se
-    if (latest.status === "Processing") {
-      document.getElementById("track-date-confirmed").textContent = "Pending";
-      document.getElementById("track-date-shipped").textContent = "Pending";
-      document.getElementById("track-date-outfordelivery").textContent = "Pending";
-      document.getElementById("track-date-delivered").textContent = "Pending";
-    } else if (latest.status === "Shipped") {
-      document.getElementById("track-date-confirmed").textContent = formatDate(latest.createdAt);
-      document.getElementById("track-date-shipped").textContent = formatDate(latest.createdAt);
-      document.getElementById("track-date-outfordelivery").textContent = "Pending";
-      document.getElementById("track-date-delivered").textContent = "Pending";
-    } else {
-      document.getElementById("track-date-confirmed").textContent = formatDate(latest.createdAt);
-      document.getElementById("track-date-shipped").textContent = formatDate(latest.createdAt);
-      document.getElementById("track-date-outfordelivery").textContent = formatDate(latest.createdAt);
-      document.getElementById("track-date-delivered").textContent = formatDate(latest.createdAt);
-    }
+    const stageOrder = ["Processing", "Confirmed", "Shipped", "Out for Delivery", "Delivered"];
+    const stageIdx = stageOrder.indexOf(latest.status);
+    const orderedDate = formatDate(latest.createdAt);
+    document.getElementById("track-date-ordered").textContent = orderedDate;
+    document.getElementById("track-date-confirmed").textContent =
+      latest.status === "Cancelled" ? "Cancelled" : stageIdx >= 1 ? orderedDate : "Pending";
+    document.getElementById("track-date-shipped").textContent = stageIdx >= 2 ? orderedDate : "Pending";
+    document.getElementById("track-date-outfordelivery").textContent = stageIdx >= 3 ? orderedDate : "Pending";
+    document.getElementById("track-date-delivered").textContent = stageIdx >= 4 ? orderedDate : "Pending";
   }
 
-  // ---------------------------------------------------------
-  // ARC POINTS - tier aur history
-  // ---------------------------------------------------------
-  const points = user.arcPoints;
+  // ARC POINTS TIER & HISTORY
   let tier = "Bronze";
   let nextTierMsg = "Place orders to reach Silver tier";
-  if (points >= 2000) {
+  if (pts >= 2000) {
     tier = "Gold";
     nextTierMsg = "You're at the top tier!";
-  } else if (points >= 500) {
+  } else if (pts >= 500) {
     tier = "Silver";
-    nextTierMsg = `${2000 - points} pts to Gold`;
-  } else if (points > 0) {
-    nextTierMsg = `${500 - points} pts to Silver`;
+    nextTierMsg = `${2000 - pts} pts to Gold`;
+  } else if (pts > 0) {
+    nextTierMsg = `${500 - pts} pts to Silver`;
   }
   document.getElementById("points-tier").textContent = tier + " tier";
   document.getElementById("points-to-next").textContent = nextTierMsg;
@@ -198,7 +181,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   if (ordersWithPoints.length === 0) {
     pointsHistoryEl.innerHTML = `
       <div class="q" style="border-bottom: none;">
-        <span class="r">Koi points history nahi hai abhi</span>
+        <span class="r">No points history yet</span>
       </div>
     `;
   } else {
@@ -206,23 +189,21 @@ document.addEventListener("DOMContentLoaded", async function () {
       .map(
         (order, idx) => `
           <div class="q" ${idx === ordersWithPoints.length - 1 ? 'style="border-bottom: none;"' : ""}>
-            <span class="r">Order #${order._id.slice(-6).toUpperCase()}</span>
-            <span class="s">+${order.pointsEarned} pts</span>
+            <span class="r">Order #${esc(order._id.slice(-6).toUpperCase())}</span>
+            <span class="s">+${Number(order.pointsEarned)} pts</span>
           </div>
         `
       )
       .join("");
   }
 
-  // ---------------------------------------------------------
   // SAVED ADDRESSES
-  // ---------------------------------------------------------
   function renderAddresses() {
     const addressesListEl = document.getElementById("addresses-list");
     if (addresses.length === 0) {
       addressesListEl.innerHTML = `
         <div class="c">
-          <span class="d">Koi address save nahi hai. "+ Add new" pe click karo.</span>
+          <span class="d">No addresses saved yet. Click "+ Add new".</span>
         </div>
       `;
       return;
@@ -232,16 +213,16 @@ document.addEventListener("DOMContentLoaded", async function () {
       .map(
         (addr) => `
           <div class="c">
-            <span class="d">${addr.fullName} ${addr.label ? "(" + addr.label + ")" : ""}</span>
+            <span class="d">${esc(addr.fullName)} ${addr.label ? "(" + esc(addr.label) + ")" : ""}</span>
             <span class="e">${addr.isDefault ? "Default" : "Secondary"}</span><br>
-            <span class="f">${addr.line1}</span><br>
-            <span class="g">${addr.city}, ${addr.state} — ${addr.pincode}</span><br>
-            <span class="g">${addr.phone}</span><br>
-            <a href="#" class="addr-edit-btn" data-id="${addr._id}"><span class="g" style="top:30px; font-size: 16px; color:gold;">Edit</span></a>
-            <a href="#" class="addr-remove-btn" data-id="${addr._id}"><span class="g" style="top:30px; font-size: 16px; left:30px; color:gold;">Remove</span></a>
+            <span class="f">${esc(addr.line1)}</span><br>
+            <span class="g">${esc(addr.city)}, ${esc(addr.state)} — ${esc(addr.pincode)}</span><br>
+            <span class="g">${esc(addr.phone)}</span><br>
+            <a href="#" class="addr-edit-btn" data-id="${esc(addr._id)}"><span class="g" style="top:30px; font-size: 16px; color:gold;">Edit</span></a>
+            <a href="#" class="addr-remove-btn" data-id="${esc(addr._id)}"><span class="g" style="top:30px; font-size: 16px; left:30px; color:gold;">Remove</span></a>
             ${
               !addr.isDefault
-                ? `<a href="#" class="addr-default-btn" data-id="${addr._id}"><span class="g" style="top:30px; font-size: 14px; left:80px; color:#4CAF50;">Set as Default</span></a>`
+                ? `<a href="#" class="addr-default-btn" data-id="${esc(addr._id)}"><span class="g" style="top:30px; font-size: 14px; left:80px; color:#4CAF50;">Set as Default</span></a>`
                 : ""
             }
           </div>
@@ -249,7 +230,6 @@ document.addEventListener("DOMContentLoaded", async function () {
       )
       .join("");
 
-    // Edit button
     addressesListEl.querySelectorAll(".addr-edit-btn").forEach((btn) => {
       btn.addEventListener("click", function (e) {
         e.preventDefault();
@@ -258,11 +238,10 @@ document.addEventListener("DOMContentLoaded", async function () {
       });
     });
 
-    // Remove button
     addressesListEl.querySelectorAll(".addr-remove-btn").forEach((btn) => {
       btn.addEventListener("click", async function (e) {
         e.preventDefault();
-        if (!confirm("Yeh address delete karna hai?")) return;
+        if (!confirm("Delete this address?")) return;
         try {
           const res = await fetch(`/api/addresses/${this.dataset.id}`, { method: "DELETE" });
           const data = await res.json();
@@ -276,7 +255,6 @@ document.addEventListener("DOMContentLoaded", async function () {
       });
     });
 
-    // Set as Default button
     addressesListEl.querySelectorAll(".addr-default-btn").forEach((btn) => {
       btn.addEventListener("click", async function (e) {
         e.preventDefault();
@@ -296,9 +274,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   renderAddresses();
 
-  // ---------------------------------------------------------
-  // ADDRESS MODAL (Add / Edit)
-  // ---------------------------------------------------------
+  // ADDRESS MODAL
   const modalOverlay = document.getElementById("address-modal-overlay");
   const modalTitle = document.getElementById("address-modal-title");
   const modalError = document.getElementById("address-modal-error");
@@ -363,32 +339,21 @@ document.addEventListener("DOMContentLoaded", async function () {
     };
 
     if (!payload.fullName || !payload.phone || !payload.line1 || !payload.city || !payload.state || !payload.pincode) {
-      modalError.textContent = "Saari fields bharo.";
+      modalError.textContent = "Please fill in all address fields.";
       modalError.style.display = "block";
       return;
     }
 
     const editingId = fieldId.value;
-
     try {
-      let res;
-      if (editingId) {
-        res = await fetch(`/api/addresses/${editingId}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-      } else {
-        res = await fetch("/api/addresses", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-      }
-
+      const res = await fetch(editingId ? `/api/addresses/${editingId}` : "/api/addresses", {
+        method: editingId ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
       const data = await res.json();
       if (!res.ok) {
-        modalError.textContent = data.error || "Save nahi ho paaya.";
+        modalError.textContent = data.error || "Could not save address.";
         modalError.style.display = "block";
         return;
       }
@@ -396,8 +361,8 @@ document.addEventListener("DOMContentLoaded", async function () {
       addresses = data.addresses;
       renderAddresses();
       closeAddressModal();
-    } catch (err) {
-      modalError.textContent = "Server se connect nahi ho paaya.";
+    } catch {
+      modalError.textContent = "Could not connect to server.";
       modalError.style.display = "block";
     }
   });

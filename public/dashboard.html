@@ -18,7 +18,7 @@
 <body>
     <section class="navbar">
         <div class="logo">
-            <img src="logo.svg" alt="ArcMarket" style="height: 75px;">
+            <a href="index.html"><img src="logo.svg" alt="ArcMarket" style="height: 75px;"></a>
         </div>
         <div class="l1">
             MY ACCOUNT
@@ -36,20 +36,20 @@
             <span>MAIN</span>
             <div class="box3">
                 <img src="image/menu.png" width="20" height="15" >
-                <a href="dashboard.html"><span>Overview</span></a>
+                <a id="sidebar-overview-link" href="dashboard.html"><span>Overview</span></a>
             </div>
             <div class="box3">
                 <img src="image/shopping-bag (2).png" width="20" height="15" >
-                <a href=""><span>My Orders</span></a>
+                <a href="#recent-orders-list"><span>My Orders</span></a>
 
             </div>
             <div class="box3">
                 <img src="image/heart (2).png" width="20" height="15" >
-                <a href=""><span>Wishlist</span></a>
+                <a href="#wishlist-list"><span>Wishlist</span></a>
             </div>
             <div class="box3">
                 <img src="image/placeholder.png" width="20" height="15" >
-                <a href=""><span>Addresses</span></a>
+                <a href="#addresses-list"><span>Addresses</span></a>
             </div>
         </div>
         <div class="box4">
@@ -64,11 +64,11 @@
             </div>
             <div class="box3">
                 <img src="image/notification-bell.png" width="20" height="15" >
-                <a href=""><span>Notification</span></a>
+                <a href="index.html"><span>Storefront</span></a>
             </div>
             <div class="box3">
                 <img src="image/credit-card (1).png" width="20" height="15" >
-                <a href=""><span>Payments</span></a>
+                <a href="#points-total"><span>Arc Points</span></a>
             </div>
         </div>
         <div class="sig" id="signout-btn" style="cursor: pointer;">
@@ -80,8 +80,8 @@
         <div class="box">
                 <span class="gret" id="nav-greeting"> Good Morning 👋</span>
                 <span class="ge">Here's what's happening with your account</span>
-                <a href=""><span class="im"> <img src="image/notification-bell.png" width="30" height="30"></span></a>
-                <a href=""><span class="se"><img src="image/search (1).png" width="30" height="30"></span></a>
+                <a href="security.html"><span class="im"> <img src="image/notification-bell.png" width="30" height="30" alt="Security Alerts"></span></a>
+                <a href="index.html"><span class="se"><img src="image/search (1).png" width="30" height="30" alt="Browse Store"></span></a>
         </div>
         <div class="box1">
             <div class="bo1">
@@ -225,6 +225,7 @@
             </div>
         </div>
     </section>
+    <script src="utils.js"></script>
     <script src="account.js"></script>
     <script src="dashboard.js"></script>
 </body>

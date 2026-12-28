@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <title>DashBoard</title>
+    <title>Create Account — ArcMarket</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
     <link rel="stylesheet" href="css/register.css">
 </head>
 <body>
 <section class="a">
     <div class="logo">
-        <img src="logo.svg" alt="ArcMarket" style="height: 80px;">
+        <a href="index.html"><img src="logo.svg" alt="ArcMarket" style="height: 80px;"></a>
     </div>
     <div class="l1">
         Join the Community
@@ -21,65 +21,60 @@
         <span class="ab2">Fill in your details to get started with ArcMarket.</span><br>
     </div>
     <div class="abc">
-            <span class="ab1">2-Verify your email</span><br>
-            <span class="ab2">We'll send a quick verification link to your inbox.</span>
+        <span class="ab1">2-Verify your email</span><br>
+        <span class="ab2">Quick, secure access via email or social sign-in.</span>
     </div>
     <div class="abcd">
-            <span class="ab1">3-Start shopping</span><br>
-            <span class="ab2">Explore 1000+ curated luxury products with 48hr delivery.</span>
+        <span class="ab1">3-Start shopping</span><br>
+        <span class="ab2">Explore 1000+ curated luxury products with 48hr delivery.</span>
     </div>
-
 </section>
 <section class="b">
-        <div class="b1">
-            <span class="w">CREATE ACCOUNT</span><br>
-            <span claas="n">Already have an account?</span>
-            <a href="log.html"><span>Sign in</span></a>
-        </div>
+    <div class="b1">
+        <span class="w">CREATE ACCOUNT</span><br>
+        <span class="n">Already have an account?</span>
+        <a href="log.html"><span>Sign in</span></a>
+    </div>
     <div class="field">
-         <label class="em">FIRST NAME</label>
-        <input type="text" class="form-control" id="reg-firstname" placeholder="xyz">
+        <label class="em" for="reg-firstname">FIRST NAME</label>
+        <input type="text" class="form-control" id="reg-firstname" placeholder="Shivam" form="register-form" required>
     </div>
     <div class="field2">
-         <label class="em">LAST NAME</label>
-        <input type="text" class="form-control" id="reg-lastname" placeholder="xyz">
+        <label class="em" for="reg-lastname">LAST NAME</label>
+        <input type="text" class="form-control" id="reg-lastname" placeholder="Kumar" form="register-form" required>
     </div>
-         <form class="login form" id="register-form">
-
+    <form class="login form" id="register-form">
         <div id="register-error" style="color:#c0392b; font-size:13px; margin-bottom:8px; display:none;"></div>
-        <label class="em">EMAIL ADDRESS</label>
-        <input type="email" class="form-control" id="reg-email" placeholder="you@example.com">
-        <label class="em">PHONE NUMBER</label>
+        <label class="em" for="reg-email">EMAIL ADDRESS</label>
+        <input type="email" class="form-control" id="reg-email" placeholder="you@example.com" required>
+        <label class="em" for="reg-phone">PHONE NUMBER</label>
         <input type="text" class="form-control" id="reg-phone" placeholder="9867652323">
         <label class="em">GENDER</label>
         <div class="dropdown">
-       <button class="btn btn-secondary      dropdown-toggle" type="button"      data-toggle="dropdown"      aria-expanded="false" id="gender-dropdown-btn">
-        --Select Gender--
-       </button>
-       <div class="dropdown-menu">
-        <a class="dropdown-item gender-option"      href="#" data-value="Male">Male</a>
-        <a class="dropdown-item gender-option"      href="#" data-value="Female">Female</a>
-        <a class="dropdown-item gender-option" href="#" data-value="Transgender">Transgender</a>
-       </div>
-</div>
-        <label class="pa">PASSWORD</label>
-        <input type="password" class="form-control" id="reg-password" placeholder="Min. 8 characters ">
-        <button type="submit" class="btn  btn-dark btn-block" id="register-btn">CREATE ACCOUNT</button>
-        <p style="text-align: center;">or continue with</p>
-        <div class="co">
-            <a href="google.html"><div class="go"><img src="image/google-removebg-preview.png" width="200px"></div></a>
-            <a href="github,html"><div class="git"><img src="image/githublogo.png" width="100"></div></a>
+            <button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown" aria-expanded="false" id="gender-dropdown-btn">
+                --Select Gender--
+            </button>
+            <div class="dropdown-menu">
+                <a class="dropdown-item gender-option" href="#" data-value="Male">Male</a>
+                <a class="dropdown-item gender-option" href="#" data-value="Female">Female</a>
+                <a class="dropdown-item gender-option" href="#" data-value="Other">Other</a>
+            </div>
         </div>
-</form>
+        <label class="pa" for="reg-password">PASSWORD</label>
+        <input type="password" class="form-control" id="reg-password" placeholder="Min. 8 characters" minlength="8" required>
+        <button type="submit" class="btn btn-dark btn-block" id="register-btn">CREATE ACCOUNT</button>
+        <p style="text-align: center; margin-top: 12px;">or continue with</p>
+        <div class="co">
+            <a href="/auth/google" title="Continue with Google"><div class="go"><img src="image/google-removebg-preview.png" width="200px" alt="Google"></div></a>
+            <a href="/auth/github" title="Continue with GitHub"><div class="git"><img src="image/githublogo.png" width="100" alt="GitHub"></div></a>
+        </div>
+    </form>
 </section>
-
-
-
 
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
+<script src="utils.js"></script>
 <script>
-    // Gender dropdown se select hote hi button ka text update karo aur value yaad rakho
     let selectedGender = "";
     const genderBtn = document.getElementById("gender-dropdown-btn");
     document.querySelectorAll(".gender-option").forEach((option) => {
@@ -90,7 +85,6 @@
         });
     });
 
-    // Register form ko backend ke /api/register se connect karte hain
     const registerForm = document.getElementById("register-form");
     const registerError = document.getElementById("register-error");
     const registerBtn = document.getElementById("register-btn");
@@ -107,7 +101,7 @@
         registerError.style.display = "none";
 
         if (!firstName || !lastName || !email || !password) {
-            registerError.textContent = "Please saari required fields bharo.";
+            registerError.textContent = "Please fill in all required fields.";
             registerError.style.display = "block";
             return;
         }
@@ -131,31 +125,20 @@
             const data = await res.json();
 
             if (!res.ok) {
-                registerError.textContent = data.error || "Registration fail ho gaya, dubara try karo.";
+                registerError.textContent = data.error || "Registration failed. Please try again.";
                 registerError.style.display = "block";
                 registerBtn.textContent = "CREATE ACCOUNT";
                 registerBtn.disabled = false;
                 return;
             }
 
-            // account ban gaya aur turant login bhi ho gaya (session set ho gaya) - ab home pe bhejo
-            window.location.href = "index.html";
+            window.location.href = data.redirectTo || "index.html";
         } catch (err) {
-            registerError.textContent = "Server se connect nahi ho paaya. Internet check karo.";
+            registerError.textContent = "Could not connect to server. Please check your connection.";
             registerError.style.display = "block";
             registerBtn.textContent = "CREATE ACCOUNT";
             registerBtn.disabled = false;
         }
-    });
-    // ... tera purana register script jaisa hai waisa hi rahega ...
-    // (Aakhri line `});` ke theek niche ye add kar do)
-
-    // --- GOOGLE & GITHUB BUTTONS FIX ---
-    document.querySelectorAll(".co a").forEach(link => {
-        link.addEventListener("click", function(e) {
-            e.preventDefault();
-            alert("OAuth Service Alert:\nSocial Login is temporarily disabled for sandbox environment maintenance. Please register or sign in using standard form credentials.");
-        });
     });
 </script>
 </body>

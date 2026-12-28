@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <title>DashBoard</title>
+    <title>Sign In — ArcMarket</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
     <link rel="stylesheet" href="css/log.css">
 </head>
 <body>
 <section class="a">
     <div class="logo">
-        <img src="logo.svg" alt="ArcMarket" style="height: 80px;">
+        <a href="index.html"><img src="logo.svg" alt="ArcMarket" style="height: 80px;"></a>
     </div>
     <div class="l1">
         Luxury Redefined
@@ -21,54 +21,67 @@
         <span class="ab2">Hand-picked luxury pieces from top designers worldwide.</span><br>
     </div>
     <div class="abc">
-            <span class="ab1">48hr Express Delivery</span><br>
-            <span class="ab2">White-glove delivery to your doorstep, always on time.</span>
+        <span class="ab1">48hr Express Delivery</span><br>
+        <span class="ab2">White-glove delivery to your doorstep, always on time.</span>
     </div>
     <div class="abcd">
-            <span class="ab1">100% Authentic</span><br>
-            <span class="ab2">Every product verified and certified for authenticity.</span>
+        <span class="ab1">100% Authentic</span><br>
+        <span class="ab2">Every product verified and certified for authenticity.</span>
     </div>
-
 </section>
 <section class="b">
-     <form class="login form" id="login-form">
-        <!-- <center><img src="image/login logo.jpg" width="100" ></center> -->
+    <form class="login form" id="login-form">
         <div class="b1">
             <span class="w">Welcome</span><br>
-            <span claas="n">New here?</span>
+            <span class="n">New here?</span>
             <a href="register.html"><span>Create an Account</span></a>
         </div>
-        <div id="login-error" style="color:#c0392b; font-size:13px; margin-top:8px; display:none;"></div>
-        <label class="em">EMAIL ADDRESS</label>
+        <div id="login-error" style="color:#c0392b; background:#fdf2f2; border:1px solid #f5c6cb; border-radius:6px; padding:9px 12px; font-size:13px; margin-top:10px; display:none;"></div>
+        <label class="em" for="login-email">EMAIL ADDRESS</label>
         <input type="email" class="form-control" id="login-email" placeholder="you@example.com" required>
-        <label class="pa">PASSWORD
-            <a href="forgerPassword.html"><span class="fr">forget password?</span></a>
+        <label class="pa" for="login-password">PASSWORD
+            <a href="forgot-password.html"><span class="fr">forget password?</span></a>
         </label>
         <input type="password" class="form-control" id="login-password" required>
         <button type="submit" class="btn btn-dark btn-block" id="login-btn">Login</button>
-        <p style="text-align: center;">or continue with</p>
+        <p style="text-align: center; margin-top: 14px;">or continue with</p>
         <div class="co">
-            <a href="google.html"><div class="go"><img src="image/google-removebg-preview.png" width="200px"></div></a>
-            <a href="github,html"><div class="git"><img src="image/githublogo.png" width="100"></div></a>
+            <a href="/auth/google" id="google-oauth-btn" title="Continue with Google"><div class="go"><img src="image/google-removebg-preview.png" width="200px" alt="Google"></div></a>
+            <a href="/auth/github" id="github-oauth-btn" title="Continue with GitHub"><div class="git"><img src="image/githublogo.png" width="100" alt="GitHub"></div></a>
         </div>
-</form>
-
+    </form>
 </section>
-
-
-
-
 
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
+<script src="utils.js"></script>
 <script>
-    // Login form ko backend ke /api/login se connect karte hain
     const loginForm = document.getElementById("login-form");
     const loginError = document.getElementById("login-error");
     const loginBtn = document.getElementById("login-btn");
+    const params = new URLSearchParams(window.location.search);
+
+    const oauthMessages = {
+        google_not_configured: "Google Sign-In is ready! Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in your .env / Render environment variables to activate it.",
+        github_not_configured: "GitHub Sign-In is ready! Add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET in your .env / Render environment variables to activate it.",
+        google_cancelled: "Google sign-in was cancelled.",
+        github_cancelled: "GitHub sign-in was cancelled.",
+        invalid_state: "Security check failed for OAuth login. Please try again.",
+        google_failed: "Could not complete Google sign-in. Please try again.",
+        github_failed: "Could not complete GitHub sign-in. Please try again.",
+        google_email_missing: "Google did not return an email address for this account.",
+        github_email_missing: "GitHub did not return an email address. Make sure your account has a verified email.",
+        account_suspended: "This account has been suspended. Please contact support.",
+    };
+
+    const oauthError = params.get("oauthError");
+    if (oauthError && oauthMessages[oauthError]) {
+        loginError.textContent = oauthMessages[oauthError];
+        loginError.style.display = "block";
+    }
 
     loginForm.addEventListener("submit", async function (e) {
-        e.preventDefault(); 
+        e.preventDefault();
 
         const email = document.getElementById("login-email").value.trim();
         const password = document.getElementById("login-password").value;
@@ -86,30 +99,38 @@
             const data = await res.json();
 
             if (!res.ok) {
-                loginError.textContent = data.error || "Login fail ho gaya, dubara try karo.";
+                loginError.textContent = data.error || "Login failed. Please try again.";
                 loginError.style.display = "block";
                 loginBtn.textContent = "Login";
                 loginBtn.disabled = false;
                 return;
             }
 
-            const params = new URLSearchParams(window.location.search);
-            const redirectTo = params.get("redirect") || "index.html";
-            window.location.href = redirectTo;
+            const role = data.user?.role || "customer";
+            const rawRedirect = params.get("redirect");
+            let destination = data.redirectTo ? data.redirectTo.replace(/^\/+/, "") : window.ArcUtils.defaultPageForRole(role);
+
+            // Customers may return to index.html/new.html/dashboard.html if safely requested
+            if (rawRedirect) {
+                const safe = window.ArcUtils.safeRedirect(rawRedirect, destination);
+                if (role === "customer" && !["admin.html", "employee.html"].includes(safe.split("?")[0])) {
+                    destination = safe;
+                } else if (role === "employee" && safe.split("?")[0] !== "admin.html") {
+                    destination = safe;
+                } else if (role === "admin") {
+                    destination = safe;
+                }
+            } else if (role === "customer") {
+                destination = "index.html";
+            }
+
+            window.location.href = destination;
         } catch (err) {
-            loginError.textContent = "Server se connect nahi ho paaya. Internet check karo.";
+            loginError.textContent = "Could not connect to server. Please check your connection.";
             loginError.style.display = "block";
             loginBtn.textContent = "Login";
             loginBtn.disabled = false;
         }
-    });
-
-    // --- GOOGLE & GITHUB BUTTONS FIX ---
-    document.querySelectorAll(".co a").forEach(link => {
-        link.addEventListener("click", function(e) {
-            e.preventDefault(); // Default broken navigation ko roko
-            alert("OAuth Service Alert:\nSocial Login is temporarily disabled for sandbox environment maintenance. Please register or sign in using standard form credentials.");
-        });
     });
 </script>
 </body>

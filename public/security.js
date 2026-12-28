@@ -2,6 +2,9 @@
 // (password change, 2FA settings, active sessions, activity log)
 
 document.addEventListener("DOMContentLoaded", async function () {
+  const esc = window.ArcUtils ? window.ArcUtils.escapeHtml : (v) => String(v ?? "");
+  let userHasPassword = true;
+
   // ---------------------------------------------------------
   // Eye icon - password show/hide toggle (Change Password ke teeno fields ke liye)
   // ---------------------------------------------------------
@@ -82,8 +85,8 @@ document.addEventListener("DOMContentLoaded", async function () {
       errorEl.style.display = "none";
       successEl.style.display = "none";
 
-      if (!curpw || !newpw || !confirmpw) {
-        errorEl.textContent = "Saari password fields bharo.";
+      if ((userHasPassword && !curpw) || !newpw || !confirmpw) {
+        errorEl.textContent = "Please fill in all required password fields.";
         errorEl.style.display = "block";
         return;
       }
@@ -195,12 +198,19 @@ document.addEventListener("DOMContentLoaded", async function () {
             ? "Great job! Your account is well protected."
             : "Enable two-factor authentication and use a stronger password to improve your score.";
       }
+      userHasPassword = data.hasPassword !== false;
+      const curPwField = document.getElementById("curpw");
+      if (curPwField && !userHasPassword) {
+        curPwField.placeholder = "Not required for social login (set a password below)";
+        curPwField.disabled = true;
+      }
+
       if (scoreTips) {
         scoreTips.innerHTML = data.tips
           .map(
             (tip) => `
               <span class="tip ${tip.done ? "done" : ""}">
-                <i class="ti ${tip.done ? "ti-check" : "ti-alert-circle"}" style="font-size:10px"></i> ${tip.label}
+                <i class="ti ${tip.done ? "ti-check" : "ti-alert-circle"}" style="font-size:10px"></i> ${esc(tip.label)}
               </span>
             `
           )
@@ -219,13 +229,18 @@ document.addEventListener("DOMContentLoaded", async function () {
       const activityListEl = document.getElementById("activity-list");
       if (activityListEl) {
         if (data.activityLog.length === 0) {
-          activityListEl.innerHTML = `<div class="activity-row"><div class="act-title">Koi activity nahi mili abhi</div></div>`;
+          activityListEl.innerHTML = `<div class="activity-row"><div class="act-title">No activity yet</div></div>`;
         } else {
           const typeMap = {
             login: { dot: "success", title: "Successful login" },
             password_changed: { dot: "success", title: "Password changed" },
-            "2fa_toggled": { dot: "warning", title: "2FA setting changed" },
+            password_reset_requested: { dot: "warning", title: "Password reset requested" },
+            "2fa_toggled": { dot: "warning", title: "2FA preference changed" },
             session_revoked: { dot: "warning", title: "Session ended" },
+            order_status_updated: { dot: "success", title: "Order status updated" },
+            role_changed: { dot: "warning", title: "User role changed" },
+            user_status_changed: { dot: "warning", title: "Account status changed" },
+            user_created: { dot: "success", title: "User account created" },
           };
 
           activityListEl.innerHTML = data.activityLog
@@ -242,8 +257,8 @@ document.addEventListener("DOMContentLoaded", async function () {
                 <div class="activity-row">
                   <div class="act-dot ${info.dot}"></div>
                   <div>
-                    <div class="act-title">${info.title}</div>
-                    <div class="act-meta">${event.meta} · ${when}</div>
+                    <div class="act-title">${esc(info.title)}</div>
+                    <div class="act-meta">${esc(event.meta)} · ${esc(when)}</div>
                   </div>
                 </div>
               `;
@@ -271,7 +286,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       const data = await res.json();
 
       if (data.sessions.length === 0) {
-        sessionsListEl.innerHTML = `<div class="session-row"><div class="session-info"><div class="session-name">Koi active session nahi mila</div></div></div>`;
+        sessionsListEl.innerHTML = `<div class="session-row"><div class="session-info"><div class="session-name">No active sessions found</div></div></div>`;
         return;
       }
 
@@ -290,15 +305,15 @@ document.addEventListener("DOMContentLoaded", async function () {
               <div class="device-icon"><i class="ti ti-device-laptop"></i></div>
               <div class="session-info">
                 <div class="session-name">
-                  ${s.userAgent}
+                  ${esc(s.userAgent)}
                   ${s.isCurrent ? '<span class="current-badge">Current</span>' : ""}
                 </div>
-                <div class="session-meta">Logged in: ${when}<br>IP: ${s.ip}</div>
+                <div class="session-meta">Logged in: ${esc(when)}<br>IP: ${esc(s.ip)}</div>
               </div>
               ${
                 s.isCurrent
                   ? ""
-                  : `<button class="revoke-btn" data-id="${s.id}">Revoke</button>`
+                  : `<button class="revoke-btn" data-id="${esc(s.id)}">Revoke</button>`
               }
             </div>
           `;

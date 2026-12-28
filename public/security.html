@@ -18,7 +18,7 @@
 <body>
     <section class="navbar">
         <div class="logo">
-            <img src="logo.svg" alt="ArcMarket" style="height: 75px;">
+            <a href="index.html"><img src="logo.svg" alt="ArcMarket" style="height: 75px;"></a>
         </div>
         <div class="l1">
             MY ACCOUNT
@@ -36,20 +36,20 @@
             <span>MAIN</span>
             <div class="box3">
                 <img src="image/menu.png" width="20" height="15" >
-                <a href="dashboard.html"><span>Overview</span></a>
+                <a id="sidebar-overview-link" href="dashboard.html"><span>Overview</span></a>
             </div>
             <div class="box3">
                 <img src="image/shopping-bag (2).png" width="20" height="15" >
-                <a href=""><span>My Orders</span></a>
+                <a href="dashboard.html#recent-orders-list"><span>My Orders</span></a>
 
             </div>
             <div class="box3">
                 <img src="image/heart (2).png" width="20" height="15" >
-                <a href=""><span>Wishlist</span></a>
+                <a href="dashboard.html#wishlist-list"><span>Wishlist</span></a>
             </div>
             <div class="box3">
                 <img src="image/placeholder.png" width="20" height="15" >
-                <a href=""><span>Addresses</span></a>
+                <a href="dashboard.html#addresses-list"><span>Addresses</span></a>
             </div>
         </div>
         <div class="box4">
@@ -64,11 +64,11 @@
             </div>
             <div class="box3">
                 <img src="image/notification-bell.png" width="20" height="15" >
-                <a href=""><span>Notification</span></a>
+                <a href="index.html"><span>Storefront</span></a>
             </div>
             <div class="box3">
                 <img src="image/credit-card (1).png" width="20" height="15" >
-                <a href=""><span>Payments</span></a>
+                <a href="dashboard.html#points-total"><span>Arc Points</span></a>
             </div>
         </div>
         <div class="sig" id="signout-btn" style="cursor: pointer;">
@@ -78,8 +78,8 @@
     </section>
     <section class="main">
         <div class="box">
-            <spam class="a">Security</spam><br>
-            <spam class="b">Manage your account security and sessions</spam>
+            <span class="a">Security</span><br>
+            <span class="b">Manage your account security and sessions</span>
         </div>
 <div class="content">
 
@@ -217,6 +217,7 @@
 
 
 
+<script src="utils.js"></script>
 <script src="account.js"></script>
 <script src="security.js"></script>
 </body>

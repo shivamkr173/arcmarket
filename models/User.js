@@ -38,6 +38,24 @@ const userSchema = new mongoose.Schema(
       githubId: { type: String, default: null, index: true },
     },
     emailVerified: { type: Boolean, default: false },
+    phoneVerified: { type: Boolean, default: false },
+    avatarUrl: { type: String, default: "" },
+
+    // Notification preferences (Profile -> Preferences toggles)
+    notifications: {
+      orderUpdates: { type: Boolean, default: true },
+      smsAlerts: { type: Boolean, default: true },
+      promoOffers: { type: Boolean, default: true },
+      securityAlerts: { type: Boolean, default: true },
+    },
+
+    // Temporary OTP challenge (SHA-256 hashed, short-lived)
+    otpChallenge: {
+      hash: { type: String, default: null },
+      purpose: { type: String, default: "" }, // verify_email | verify_phone | enable_2fa_email | enable_2fa_sms | enable_2fa_totp | login_2fa
+      expiresAt: { type: Date, default: null },
+    },
+    totpSetupKey: { type: String, default: "" },
 
     // Forgot-password reset token (stored as SHA-256 hash only)
     resetPasswordTokenHash: { type: String, default: null },
@@ -52,7 +70,7 @@ const userSchema = new mongoose.Schema(
 
     arcPoints: { type: Number, default: 0 },
 
-    // Security settings - 2FA preferences (defaults false until configured)
+    // Security settings - 2FA preferences (enforced on login when true)
     twoFactor: {
       authenticatorEnabled: { type: Boolean, default: false },
       smsEnabled: { type: Boolean, default: false },

@@ -5,6 +5,8 @@ const Order = require("../models/Order");
 const Product = require("../models/Product");
 const Coupon = require("../models/Coupon");
 const Review = require("../models/Review");
+const Notification = require("../models/Notification");
+const AuditLog = require("../models/AuditLog");
 const { requireRoleApi } = require("../middleware/requireAuth");
 const { logActivity, revokeUserSessions } = require("../utils/activity");
 
@@ -169,6 +171,58 @@ router.put("/users/:id/status", async (req, res) => {
   } catch (err) {
     console.error("Admin status error:", err);
     res.status(500).json({ error: "Could not update account status." });
+  }
+});
+
+// GET /api/admin/users/:id/details -> complete non-sensitive user profile, orders, addresses & activity
+router.get("/users/:id/details", async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id).select(
+      "-password -resetPasswordTokenHash -resetPasswordExpiresAt -otpChallenge -totpSetupKey"
+    );
+    if (!user) return res.status(404).json({ error: "User not found." });
+
+    const orders = await Order.find({ user: user._id }).sort({ createdAt: -1 }).limit(15);
+    res.json({ user, orders });
+  } catch (err) {
+    console.error("Admin user details error:", err);
+    res.status(500).json({ error: "Could not load user details." });
+  }
+});
+
+// ===========================================================
+// ADMIN NOTIFICATIONS & PLATFORM AUDIT LOGS
+// ===========================================================
+router.get("/notifications", async (req, res) => {
+  try {
+    const notifications = await Notification.find({ audience: "admin" }).sort({ createdAt: -1 }).limit(100);
+    const unreadCount = await Notification.countDocuments({ audience: "admin", isRead: false });
+    res.json({ notifications, unreadCount });
+  } catch (err) {
+    console.error("Admin notifications error:", err);
+    res.status(500).json({ error: "Could not load admin notifications." });
+  }
+});
+
+router.post("/notifications/read-all", async (req, res) => {
+  try {
+    await Notification.updateMany({ audience: "admin", isRead: false }, { $set: { isRead: true } });
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Admin read-all error:", err);
+    res.status(500).json({ error: "Could not update notifications." });
+  }
+});
+
+router.get("/audit", async (req, res) => {
+  try {
+    const filter = {};
+    if (req.query.action) filter.action = String(req.query.action).trim();
+    const logs = await AuditLog.find(filter).sort({ createdAt: -1 }).limit(200);
+    res.json({ logs });
+  } catch (err) {
+    console.error("Admin audit error:", err);
+    res.status(500).json({ error: "Could not load audit logs." });
   }
 });
 

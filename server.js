@@ -19,6 +19,7 @@ const authRoutes = require("./routes/auth");
 const oauthRoutes = require("./routes/oauth");
 const accountRoutes = require("./routes/account");
 const securityRoutes = require("./routes/security");
+const notificationRoutes = require("./routes/notifications");
 const employeeRoutes = require("./routes/employee");
 const adminRoutes = require("./routes/admin");
 const { requireAuthPage, requireRolePage } = require("./middleware/requireAuth");
@@ -91,6 +92,7 @@ app.use(oauthRoutes);
 // API routes
 app.use("/api/products", productRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/notifications", notificationRoutes);
 app.use("/api", authRoutes);
 app.use("/api", accountRoutes);
 app.use("/api", securityRoutes);
@@ -121,6 +123,9 @@ app.get("/checkout.html", requireAuthPage, (req, res) => {
 });
 app.get("/order.html", requireAuthPage, (req, res) => {
   res.sendFile(path.join(__dirname, "public", "order.html"));
+});
+app.get("/notifications.html", requireAuthPage, (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "notifications.html"));
 });
 app.get("/profile.html", requireAuthPage, (req, res) => {
   res.sendFile(path.join(__dirname, "public", "profile.html"));

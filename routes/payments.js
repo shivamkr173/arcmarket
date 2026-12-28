@@ -6,6 +6,7 @@ const Product = require("../models/Product");
 const Coupon = require("../models/Coupon");
 const { requireAuthApi } = require("../middleware/requireAuth");
 const { createRateLimiter } = require("../middleware/rateLimit");
+const { notifyUser, notifyAdmins, recordAuditEvent } = require("../utils/notify");
 
 const router = express.Router();
 
@@ -202,6 +203,25 @@ async function finalizeOrder({
     ops.push(Coupon.findByIdAndUpdate(computed.appliedCoupon._id, { $inc: { usedCount: 1 } }));
   }
   await Promise.all(ops);
+
+  const ordNum = order.orderNumber || `ARC-${order._id.toString().slice(-6).toUpperCase()}`;
+  await notifyUser(userId, {
+    category: "order",
+    title: `Order Confirmed — ${ordNum}`,
+    message: `Paid ₹${order.total.toLocaleString("en-IN")} via ${paymentMethod} (${paymentId}).`,
+    link: `order.html?id=${order._id}`,
+  });
+  await notifyAdmins({
+    category: "order",
+    title: `New Paid Order — ${ordNum}`,
+    message: `₹${order.total.toLocaleString("en-IN")} paid via ${paymentMethod} (${paymentId}).`,
+    link: `order.html?id=${order._id}`,
+  });
+  await recordAuditEvent({
+    actorId: userId,
+    action: "order_placed",
+    details: `${ordNum} · ₹${order.total} · ${paymentMethod} (${paymentId})`,
+  });
 
   return order;
 }

@@ -4,6 +4,7 @@ const Order = require("../models/Order");
 const Product = require("../models/Product");
 const Coupon = require("../models/Coupon");
 const { requireAuthApi } = require("../middleware/requireAuth");
+const { notifyUser, notifyAdmins, recordAuditEvent } = require("../utils/notify");
 
 const router = express.Router();
 
@@ -369,6 +370,26 @@ router.post("/orders", async (req, res) => {
     }
     await Promise.all(dbOps);
 
+    const ordNum = order.orderNumber || `ARC-${order._id.toString().slice(-6).toUpperCase()}`;
+    await notifyUser(req.session.userId, {
+      category: "order",
+      title: `Order Placed — ${ordNum}`,
+      message: `Your Cash on Delivery order of ₹${order.total.toLocaleString("en-IN")} is confirmed.`,
+      link: `order.html?id=${order._id}`,
+    });
+    await notifyAdmins({
+      category: "order",
+      title: `New COD Order — ${ordNum}`,
+      message: `₹${order.total.toLocaleString("en-IN")} (Cash on Delivery) placed.`,
+      link: `order.html?id=${order._id}`,
+    });
+    await recordAuditEvent({
+      actorId: req.session.userId,
+      action: "order_placed",
+      details: `${ordNum} · ₹${order.total} · COD`,
+      ip: req.ip,
+    });
+
     res.status(201).json({ success: true, order });
   } catch (err) {
     console.error("Create order error:", err);
@@ -414,6 +435,21 @@ router.post("/orders/:id/cancel", async (req, res) => {
 
     // Ensure arcPoints never goes negative
     await User.updateOne({ _id: req.session.userId, arcPoints: { $lt: 0 } }, { $set: { arcPoints: 0 } });
+
+    const cOrdNum = order.orderNumber || `ARC-${order._id.toString().slice(-6).toUpperCase()}`;
+    await notifyUser(req.session.userId, {
+      category: "order",
+      title: `Order Cancelled — ${cOrdNum}`,
+      message: `Your order was cancelled. Stock and any redeemed points have been restored.`,
+      link: `order.html?id=${order._id}`,
+    });
+    await notifyAdmins({
+      category: "order",
+      title: `Order Cancelled — ${cOrdNum}`,
+      message: `Reason: ${reason}`,
+      link: `order.html?id=${order._id}`,
+    });
+    await recordAuditEvent({ actorId: req.session.userId, action: "order_cancelled", details: `${cOrdNum} · ${reason}`, ip: req.ip });
 
     res.json({ success: true, order });
   } catch (err) {

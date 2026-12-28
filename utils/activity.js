@@ -22,7 +22,9 @@ function friendlyDeviceName(userAgent) {
   return `${device} · ${browser}`;
 }
 
-async function logActivity(userId, type, meta) {
+const { recordAuditEvent } = require("./notify");
+
+async function logActivity(userId, type, meta, ip = "") {
   await User.findByIdAndUpdate(userId, {
     $push: {
       activityLog: {
@@ -32,6 +34,7 @@ async function logActivity(userId, type, meta) {
       },
     },
   });
+  await recordAuditEvent({ actorId: userId, action: type, details: meta, ip });
 }
 
 // Regenerates session ID on login/register/OAuth to prevent session fixation attacks

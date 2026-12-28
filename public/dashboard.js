@@ -85,17 +85,41 @@ document.addEventListener("DOMContentLoaded", async function () {
             ? "color: gold;"
             : "color: orange;";
 
+        const ordNum = order.orderNumber || `#${order._id.slice(-6).toUpperCase()}`;
+        const canCancel = ["Processing", "Confirmed"].includes(order.status);
+
         return `
           <div class="iner" ${isLast ? 'style="border-bottom: none;"' : ""}>
             <span class="i"><img src="image/shopping-bag (2).png" width="30" alt=""></span>
-            <span class="des">${label}</span><br>
-            <span class="dis">#${esc(order._id.slice(-6).toUpperCase())} · ${formatDate(order.createdAt)}</span><br>
+            <a href="order.html?id=${esc(order._id)}" style="text-decoration:none;"><span class="des">${label}</span></a><br>
+            <span class="dis">
+              <a href="order.html?id=${esc(order._id)}" style="color:#EDD9A3; text-decoration:underline;">${esc(ordNum)}</a>
+              · ${formatDate(order.createdAt)}
+              ${canCancel ? ` · <a href="#" class="dash-cancel-order" data-id="${esc(order._id)}" style="color:#ff8e8d;">Cancel</a>` : ""}
+            </span><br>
             <span class="pri">${formatPrice(order.total)}</span><br>
             <span class="del" style="${statusColor}">${esc(order.status)}</span>
           </div>
         `;
       })
       .join("");
+
+    ordersListEl.querySelectorAll(".dash-cancel-order").forEach((btn) => {
+      btn.addEventListener("click", async (e) => {
+        e.preventDefault();
+        if (!confirm("Cancel this order? Stock & redeemed points will be restored.")) return;
+        const cRes = await fetch(`/api/orders/${btn.dataset.id}/cancel`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reason: "Cancelled from customer dashboard" }),
+        });
+        if (cRes.ok) window.location.reload();
+        else {
+          const data = await cRes.json();
+          alert(data.error || "Could not cancel order.");
+        }
+      });
+    });
   }
 
   // WISHLIST LIST

@@ -17,110 +17,248 @@
       <nav class="arc-nav-links">
         <a href="index.html">Home</a>
         <a href="shop.html">Shop All</a>
-        <a href="dashboard.html">My Account</a>
+        <a href="dashboard.html" id="nav-user-link">My Account</a>
       </nav>
     </div>
-    <div class="arc-nav-promo">100% SECURE CHECKOUT · FREE SHIPPING OVER ₹1,499</div>
+    <div class="arc-nav-promo">100% SECURE PAYMENTS · FREE DELIVERY OVER ₹1,499</div>
     <div class="arc-nav-right">
-      <a href="dashboard.html" id="nav-user-link" class="arc-icon-btn" title="Account">
-        <img src="image/user.png" alt="Account">
-      </a>
+      <span class="pg-mode-pill" id="gateway-mode-pill">Secure Gateway</span>
     </div>
   </header>
 
   <main class="container-arc">
     <div class="arc-breadcrumb"><a href="index.html">Home</a> / <a href="shop.html">Shop</a> / <span>Checkout</span></div>
-    <h1 class="shop-title" style="margin-bottom:20px;">Your Bag &amp; Checkout</h1>
 
     <div id="checkout-empty" class="arc-empty" style="display:none;">
-      Your shopping bag is empty. <br><br>
+      Your shopping bag is empty.<br><br>
       <a href="shop.html" class="btn-arc-gold">Explore Collection</a>
     </div>
 
     <div class="checkout-grid" id="checkout-content" style="display:none;">
-      <!-- LEFT: Items, Address, Payment -->
+      <!-- LEFT: Flipkart-style 4-Step Accordion -->
       <div>
-        <div class="arc-panel" style="margin-top:0;">
-          <h3>1. Shopping Bag</h3>
-          <div id="shipping-banner" style="font-size:12px; color:var(--gold); margin-bottom:10px;"></div>
-          <div id="chk-items-list"></div>
-        </div>
-
-        <div class="arc-panel">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <h3 style="margin:0;">2. Delivery Address</h3>
-            <button type="button" class="btn-arc-outline" id="toggle-new-addr">+ Add New Address</button>
-          </div>
-          <div id="chk-addr-list" style="margin-top:14px;"></div>
-
-          <div id="chk-new-addr-form" style="display:none; margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
-              <input type="text" class="arc-input" id="na-name" placeholder="Full Name">
-              <input type="text" class="arc-input" id="na-phone" placeholder="Phone Number">
+        <!-- STEP 1: LOGIN -->
+        <div class="fk-step done" id="step-login">
+          <div class="fk-step-head">
+            <div>
+              <div><span class="fk-step-num">✓</span><span class="fk-step-title">Login</span></div>
+              <div class="fk-step-summary" id="step-login-summary">Checking account...</div>
             </div>
-            <input type="text" class="arc-input" id="na-line1" placeholder="House / Street / Area" style="width:100%; margin-bottom:10px;">
-            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
-              <input type="text" class="arc-input" id="na-city" placeholder="City">
-              <input type="text" class="arc-input" id="na-state" placeholder="State">
-              <input type="text" class="arc-input" id="na-pincode" placeholder="Pincode">
-            </div>
+            <a href="profile.html" class="btn-arc-outline" style="padding:5px 10px; font-size:11px;">Profile</a>
           </div>
         </div>
 
-        <div class="arc-panel">
-          <h3>3. Payment Method</h3>
-          <label class="addr-card selected" data-pay="COD">
-            <input type="radio" name="pay-method" value="COD" checked>
-            <div><strong>Cash on Delivery (COD)</strong><div style="font-size:12px; color:var(--muted);">Pay when your order arrives at your doorstep</div></div>
-          </label>
-          <label class="addr-card" data-pay="UPI">
-            <input type="radio" name="pay-method" value="UPI">
-            <div><strong>UPI (Instant Demo)</strong><div style="font-size:12px; color:var(--muted);">Google Pay, PhonePe, Paytm — simulated instant confirmation</div></div>
-          </label>
-          <label class="addr-card" data-pay="CARD">
-            <input type="radio" name="pay-method" value="CARD">
-            <div><strong>Credit / Debit Card (Demo)</strong><div style="font-size:12px; color:var(--muted);">Visa / Mastercard / RuPay — no real charge</div></div>
-          </label>
+        <!-- STEP 2: DELIVERY ADDRESS -->
+        <div class="fk-step active" id="step-address">
+          <div class="fk-step-head" id="step-address-head">
+            <div>
+              <div><span class="fk-step-num" id="step-addr-num">2</span><span class="fk-step-title">Delivery Address</span></div>
+              <div class="fk-step-summary" id="step-addr-summary">Select where you want your order delivered</div>
+            </div>
+            <button type="button" class="btn-arc-outline" id="addr-change-btn" style="display:none; padding:5px 12px; font-size:11px;">Change</button>
+          </div>
+          <div class="fk-step-body">
+            <div id="chk-addr-list"></div>
+            <button type="button" class="btn-arc-outline" id="toggle-new-addr" style="margin:6px 0 12px;">+ Add a New Address</button>
+
+            <div id="chk-new-addr-form" style="display:none; padding-top:12px; border-top:1px solid var(--border); margin-bottom:14px;">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+                <input type="text" class="arc-input" id="na-name" placeholder="Full Name">
+                <input type="text" class="arc-input" id="na-phone" placeholder="10-digit Mobile Number">
+              </div>
+              <input type="text" class="arc-input" id="na-line1" placeholder="House No., Street, Area, Landmark" style="width:100%; margin-bottom:10px;">
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                <input type="text" class="arc-input" id="na-city" placeholder="City">
+                <input type="text" class="arc-input" id="na-state" placeholder="State">
+                <input type="text" class="arc-input" id="na-pincode" placeholder="Pincode">
+              </div>
+            </div>
+
+            <div id="addr-step-err" style="color:var(--danger); font-size:12px; margin-bottom:8px; display:none;"></div>
+            <button type="button" class="btn-arc-gold" id="deliver-here-btn">Deliver Here →</button>
+          </div>
+        </div>
+
+        <!-- STEP 3: ORDER SUMMARY -->
+        <div class="fk-step" id="step-summary">
+          <div class="fk-step-head" id="step-summary-head">
+            <div>
+              <div><span class="fk-step-num" id="step-sum-num">3</span><span class="fk-step-title">Order Summary</span></div>
+              <div class="fk-step-summary" id="step-sum-summary">Review items, size &amp; quantities</div>
+            </div>
+            <button type="button" class="btn-arc-outline" id="sum-change-btn" style="display:none; padding:5px 12px; font-size:11px;">Change</button>
+          </div>
+          <div class="fk-step-body">
+            <div id="shipping-banner" style="font-size:12px; color:var(--gold); margin-bottom:10px;"></div>
+            <div id="chk-items-list"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px;">
+              <span style="font-size:12px; color:var(--muted);">Estimated delivery: <strong style="color:var(--success);" id="est-delivery">Within 48 hours</strong></span>
+              <button type="button" class="btn-arc-gold" id="continue-payment-btn">Continue to Payment →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4: PAYMENT OPTIONS -->
+        <div class="fk-step" id="step-payment">
+          <div class="fk-step-head">
+            <div>
+              <div><span class="fk-step-num">4</span><span class="fk-step-title">Payment Options</span></div>
+              <div class="fk-step-summary" id="step-pay-summary">Choose UPI, Credit/Debit Card, Net Banking, or Cash on Delivery</div>
+            </div>
+          </div>
+          <div class="fk-step-body">
+            <div id="razorpay-notice" style="display:none; font-size:12px; color:var(--gold); padding:10px 12px; background:rgba(237,217,163,0.08); border:1px solid var(--border); border-radius:8px; margin-bottom:12px;"></div>
+
+            <!-- UPI -->
+            <div class="pay-option selected" data-pay="UPI">
+              <div class="pay-option-head">
+                <input type="radio" name="pay-method" value="UPI" checked>
+                <div>
+                  <strong>UPI (GPay / PhonePe / Paytm / BHIM)</strong>
+                  <div style="font-size:11px; color:var(--muted);">Instant confirmation · Zero extra fee</div>
+                </div>
+              </div>
+              <div class="pay-option-body">
+                <div class="upi-pills">
+                  <button type="button" class="upi-pill active" data-upi-suffix="@okaxis">Google Pay</button>
+                  <button type="button" class="upi-pill" data-upi-suffix="@ybl">PhonePe</button>
+                  <button type="button" class="upi-pill" data-upi-suffix="@paytm">Paytm</button>
+                  <button type="button" class="upi-pill" data-upi-suffix="@upi">BHIM UPI</button>
+                </div>
+                <input type="text" class="arc-input" id="upi-id-input" placeholder="Enter UPI ID (e.g. shivam@okaxis)" style="width:100%; max-width:340px;">
+                <div style="margin-top:12px;">
+                  <button type="button" class="btn-arc-gold pay-trigger-btn" data-method="UPI">Pay Securely</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- CREDIT / DEBIT CARD -->
+            <div class="pay-option" data-pay="CARD">
+              <div class="pay-option-head">
+                <input type="radio" name="pay-method" value="CARD">
+                <div>
+                  <strong>Credit / Debit / ATM Card</strong>
+                  <div style="font-size:11px; color:var(--muted);">Visa, Mastercard, RuPay · 256-bit secured</div>
+                </div>
+              </div>
+              <div class="pay-option-body">
+                <div style="max-width:420px;">
+                  <div style="position:relative; margin-bottom:10px;">
+                    <input type="text" class="arc-input" id="card-number" maxlength="19" placeholder="XXXX XXXX XXXX XXXX" style="width:100%;">
+                    <span id="card-brand-tag" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:11px; font-weight:700; color:var(--gold);"></span>
+                  </div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+                    <input type="text" class="arc-input" id="card-expiry" maxlength="5" placeholder="MM/YY">
+                    <input type="password" class="arc-input" id="card-cvv" maxlength="4" placeholder="CVV">
+                  </div>
+                  <input type="text" class="arc-input" id="card-holder" placeholder="Name on Card" style="width:100%; margin-bottom:10px;">
+                  <div style="font-size:11px; color:var(--muted); margin-bottom:10px;">We never store full card numbers or CVV — only masked last 4 digits.</div>
+                  <button type="button" class="btn-arc-gold pay-trigger-btn" data-method="CARD">Pay Securely</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- NET BANKING -->
+            <div class="pay-option" data-pay="NETBANKING">
+              <div class="pay-option-head">
+                <input type="radio" name="pay-method" value="NETBANKING">
+                <div>
+                  <strong>Net Banking</strong>
+                  <div style="font-size:11px; color:var(--muted);">All major Indian banks supported</div>
+                </div>
+              </div>
+              <div class="pay-option-body">
+                <div class="bank-pills">
+                  <button type="button" class="bank-pill active" data-bank="State Bank of India">SBI</button>
+                  <button type="button" class="bank-pill" data-bank="HDFC Bank">HDFC</button>
+                  <button type="button" class="bank-pill" data-bank="ICICI Bank">ICICI</button>
+                  <button type="button" class="bank-pill" data-bank="Axis Bank">Axis</button>
+                  <button type="button" class="bank-pill" data-bank="Kotak Mahindra">Kotak</button>
+                </div>
+                <button type="button" class="btn-arc-gold pay-trigger-btn" data-method="NETBANKING">Continue to Bank</button>
+              </div>
+            </div>
+
+            <!-- CASH ON DELIVERY (with Flipkart-style captcha confirmation) -->
+            <div class="pay-option" data-pay="COD">
+              <div class="pay-option-head">
+                <input type="radio" name="pay-method" value="COD">
+                <div>
+                  <strong>Cash on Delivery (COD)</strong>
+                  <div style="font-size:11px; color:var(--muted);">Pay by cash or UPI when delivered to your doorstep</div>
+                </div>
+              </div>
+              <div class="pay-option-body">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                  <div class="cod-captcha-box" id="cod-captcha-code">482</div>
+                  <button type="button" class="btn-arc-outline" id="cod-refresh-btn" style="padding:7px 10px; font-size:11px;">↻ New</button>
+                  <input type="text" class="arc-input" id="cod-captcha-input" maxlength="3" placeholder="Enter 3-digit code" style="width:165px;">
+                </div>
+                <button type="button" class="btn-arc-gold pay-trigger-btn" data-method="COD">Confirm Order</button>
+              </div>
+            </div>
+
+            <div id="checkout-error" style="color:var(--danger); font-size:12px; margin-top:10px; display:none;"></div>
+          </div>
         </div>
       </div>
 
-      <!-- RIGHT: Coupon, Points & Order Summary -->
-      <aside class="arc-panel" style="margin-top:0; position:sticky; top:90px;">
-        <h3>Order Summary</h3>
+      <!-- RIGHT: Sticky Price Details (Flipkart style) -->
+      <aside class="arc-panel" style="margin-top:0; position:sticky; top:86px;">
+        <h3>Price Details</h3>
 
-        <div style="margin-bottom:16px;">
-          <label style="font-size:11px; color:var(--gold); letter-spacing:1px; display:block; margin-bottom:6px;">PROMO COUPON</label>
+        <div style="margin-bottom:14px;">
+          <label style="font-size:11px; color:var(--gold); letter-spacing:1px; display:block; margin-bottom:6px;">APPLY COUPON</label>
           <div style="display:flex; gap:8px;">
-            <input type="text" class="arc-input" id="coupon-input" placeholder="e.g. ARC10" style="flex:1; text-transform:uppercase;">
+            <input type="text" class="arc-input" id="coupon-input" placeholder="ARC10 / WELCOME500" style="flex:1; text-transform:uppercase;">
             <button type="button" class="btn-arc-outline" id="apply-coupon-btn">Apply</button>
           </div>
           <div id="coupon-msg" style="font-size:12px; margin-top:6px;"></div>
-          <div id="available-coupons" style="margin-top:8px;"></div>
+          <div id="available-coupons" style="margin-top:6px;"></div>
         </div>
 
         <label style="display:flex; align-items:center; gap:8px; font-size:12px; margin-bottom:16px; cursor:pointer; padding:10px; background:var(--surface-2); border:1px solid var(--border); border-radius:8px;">
           <input type="checkbox" id="redeem-points-toggle">
-          <span>Redeem Arc Points (<strong id="avail-pts" style="color:var(--gold);">0</strong> pts available — up to 20% off)</span>
+          <span>Use Arc Points (<strong id="avail-pts" style="color:var(--gold);">0</strong> pts — up to 20% off)</span>
         </label>
 
-        <div class="chk-summary-row"><span>Subtotal</span><span id="sum-subtotal">₹0</span></div>
-        <div class="chk-summary-row"><span>Shipping</span><span id="sum-shipping">₹0</span></div>
+        <div class="chk-summary-row"><span>Price (<span id="sum-count">0</span> item)</span><span id="sum-subtotal">₹0</span></div>
+        <div class="chk-summary-row"><span>Delivery Charges</span><span id="sum-shipping">₹0</span></div>
         <div class="chk-summary-row" id="sum-discount-row" style="display:none; color:var(--success);">
-          <span>Coupon Discount (<span id="sum-coupon-code"></span>)</span><span id="sum-discount">-₹0</span>
+          <span>Coupon (<span id="sum-coupon-code"></span>)</span><span id="sum-discount">-₹0</span>
         </div>
         <div class="chk-summary-row" id="sum-points-row" style="display:none; color:var(--success);">
-          <span>Arc Points Redeemed</span><span id="sum-points">-₹0</span>
+          <span>Arc Points</span><span id="sum-points">-₹0</span>
         </div>
         <div class="chk-summary-row chk-summary-total">
-          <span>Grand Total</span><span id="sum-total">₹0</span>
+          <span>Total Payable</span><span id="sum-total">₹0</span>
         </div>
-        <div style="font-size:11px; color:var(--muted); margin-bottom:14px;">You'll earn approx. <strong id="sum-earn" style="color:var(--gold);">0</strong> Arc Points on this order.</div>
-
-        <div id="checkout-error" style="color:var(--danger); font-size:12px; margin-bottom:10px; display:none;"></div>
-        <button class="btn-arc-gold" id="place-order-btn" style="width:100%; padding:13px;">Place Order</button>
+        <div style="font-size:11px; color:var(--success); margin-bottom:8px;" id="sum-savings"></div>
+        <div style="font-size:11px; color:var(--muted);">Earn <strong id="sum-earn" style="color:var(--gold);">0</strong> Arc Points after delivery.</div>
       </aside>
     </div>
   </main>
+
+  <!-- SANDBOX 3DS / UPI OTP VERIFICATION MODAL -->
+  <div class="pg-modal-overlay" id="pg-modal-overlay">
+    <div class="pg-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <span style="font-family:'Playfair Display',Georgia,serif; font-size:20px; color:var(--gold);">ArcPay Secure Verify</span>
+        <span class="pg-mode-pill">Sandbox OTP</span>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:12px;" id="pg-modal-desc">Completing payment verification...</div>
+      <div style="padding:12px; background:var(--surface-2); border:1px dashed var(--gold); border-radius:8px; margin-bottom:14px; text-align:center;">
+        <div style="font-size:11px; color:var(--muted);">DEMO VERIFICATION OTP</div>
+        <div style="font-size:24px; font-weight:700; letter-spacing:6px; color:var(--gold);" id="pg-demo-otp">------</div>
+      </div>
+      <input type="text" class="arc-input" id="pg-otp-input" maxlength="6" placeholder="Enter 6-digit OTP" style="width:100%; text-align:center; font-size:16px; letter-spacing:4px; margin-bottom:10px;">
+      <div id="pg-modal-err" style="color:var(--danger); font-size:12px; margin-bottom:10px; display:none;"></div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn-arc-outline" id="pg-cancel-btn">Cancel</button>
+        <button type="button" class="btn-arc-gold" id="pg-confirm-btn">Verify &amp; Pay</button>
+      </div>
+    </div>
+  </div>
 
   <script src="utils.js"></script>
   <script src="checkout.js"></script>

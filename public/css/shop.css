@@ -672,3 +672,184 @@ a { text-decoration: none; color: inherit; }
   .pdp-brand, .arc-panel h3, .chk-summary-total { color: #000 !important; }
   .container-arc { padding: 0 !important; }
 }
+
+/* Flipkart-style Accordion Checkout & Payment Gateway */
+.fk-step {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.fk-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 18px;
+  background: #181716;
+  cursor: pointer;
+}
+
+.fk-step.active .fk-step-head {
+  background: rgba(237, 217, 163, 0.14);
+  border-bottom: 1px solid var(--border);
+}
+
+.fk-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+  margin-right: 10px;
+}
+
+.fk-step.done .fk-step-num {
+  background: var(--success);
+  border-color: var(--success);
+  color: #0c0c0c;
+}
+
+.fk-step-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.fk-step.active .fk-step-title {
+  color: var(--gold);
+}
+
+.fk-step-body {
+  display: none;
+  padding: 18px;
+}
+
+.fk-step.active .fk-step-body {
+  display: block;
+}
+
+.fk-step-summary {
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: 34px;
+  margin-top: 2px;
+}
+
+.pay-option {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  background: var(--surface-2);
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+
+.pay-option.selected {
+  border-color: var(--gold);
+  background: rgba(237, 217, 163, 0.06);
+}
+
+.pay-option-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  cursor: pointer;
+}
+
+.pay-option-body {
+  display: none;
+  padding: 0 15px 15px 38px;
+}
+
+.pay-option.selected .pay-option-body {
+  display: block;
+}
+
+.upi-pills, .bank-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.upi-pill, .bank-pill {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.upi-pill.active, .bank-pill.active {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(237, 217, 163, 0.12);
+}
+
+.cod-captcha-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  background: #232018;
+  border: 1px dashed var(--gold);
+  color: var(--gold);
+  font-family: "Courier New", monospace;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  border-radius: 6px;
+  user-select: none;
+}
+
+.pg-modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  z-index: 1500;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.pg-modal-overlay.show {
+  display: flex;
+}
+
+.pg-modal {
+  background: #141414;
+  border: 1px solid rgba(237, 217, 163, 0.35);
+  border-radius: 12px;
+  padding: 24px;
+  width: 400px;
+  max-width: 100%;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+}
+
+.pg-mode-pill {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(237, 217, 163, 0.14);
+  color: var(--gold);
+  border: 1px solid rgba(237, 217, 163, 0.3);
+}

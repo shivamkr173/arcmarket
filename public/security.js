@@ -136,20 +136,89 @@ document.addEventListener("DOMContentLoaded", async function () {
   }
 
   // ---------------------------------------------------------
-  // 2FA toggles - real backend me save hote hain
+  // 2FA toggles - real OTP verification required to ENABLE, instant disable
   // ---------------------------------------------------------
-  async function toggle2FA(method, enabled) {
+  let pending2FAPurpose = null;
+  let pendingRevertFn = null;
+  const otpOverlay = document.getElementById("sec-otp-overlay");
+
+  async function disable2FA(method) {
     try {
       await fetch("/api/security/2fa", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ method, enabled }),
+        body: JSON.stringify({ method, enabled: false }),
       });
-      loadActivityAndScore();
+      await loadActivityAndScore();
     } catch (err) {
-      console.error("2FA toggle error:", err);
+      console.error("2FA disable error:", err);
     }
   }
+
+  async function start2FAEnable(purpose, title, revertFn) {
+    pendingRevertFn = revertFn;
+    const res = await fetch("/api/security/otp/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ purpose }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || "Could not start 2FA verification.");
+      if (revertFn) revertFn();
+      return;
+    }
+
+    pending2FAPurpose = purpose;
+    document.getElementById("sec-otp-title").textContent = title;
+    document.getElementById("sec-otp-desc").textContent = data.message || "Enter 6-digit OTP to enable 2FA.";
+    document.getElementById("sec-otp-error").style.display = "none";
+    document.getElementById("sec-otp-input").value = "";
+
+    const totpBox = document.getElementById("sec-totp-box");
+    if (data.totpSetupKey) {
+      document.getElementById("sec-totp-key").textContent = data.totpSetupKey;
+      totpBox.style.display = "block";
+    } else {
+      totpBox.style.display = "none";
+    }
+
+    const demoBox = document.getElementById("sec-otp-demo-box");
+    if (data.demoOtp) {
+      document.getElementById("sec-otp-demo-code").textContent = data.demoOtp;
+      demoBox.style.display = "block";
+    } else {
+      demoBox.style.display = "none";
+    }
+
+    otpOverlay.style.display = "flex";
+  }
+
+  document.getElementById("sec-otp-cancel")?.addEventListener("click", () => {
+    otpOverlay.style.display = "none";
+    if (pendingRevertFn) pendingRevertFn();
+    pendingRevertFn = null;
+  });
+
+  document.getElementById("sec-otp-confirm")?.addEventListener("click", async () => {
+    const otp = document.getElementById("sec-otp-input").value.trim();
+    const errEl = document.getElementById("sec-otp-error");
+    errEl.style.display = "none";
+    const res = await fetch("/api/security/otp/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ purpose: pending2FAPurpose, otp }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      errEl.textContent = data.error || "Invalid OTP";
+      errEl.style.display = "block";
+      return;
+    }
+    pendingRevertFn = null;
+    otpOverlay.style.display = "none";
+    await loadActivityAndScore();
+  });
 
   const smsToggle = document.getElementById("sms-2fa-toggle");
   const emailToggle = document.getElementById("email-2fa-toggle");
@@ -157,21 +226,30 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   if (smsToggle) {
     smsToggle.addEventListener("change", function () {
-      toggle2FA("sms", this.checked);
+      if (this.checked) {
+        start2FAEnable("enable_2fa_sms", "Enable SMS 2FA", () => { this.checked = false; });
+      } else {
+        disable2FA("sms");
+      }
     });
   }
   if (emailToggle) {
     emailToggle.addEventListener("change", function () {
-      toggle2FA("email", this.checked);
+      if (this.checked) {
+        start2FAEnable("enable_2fa_email", "Enable Email 2FA", () => { this.checked = false; });
+      } else {
+        disable2FA("email");
+      }
     });
   }
   if (authenticatorBtn) {
-    authenticatorBtn.addEventListener("click", async function () {
+    authenticatorBtn.addEventListener("click", function () {
       const currentlyEnabled = this.dataset.enabled === "true";
-      const newState = !currentlyEnabled;
-      this.dataset.enabled = String(newState);
-      this.textContent = newState ? "Disable" : "Enable";
-      await toggle2FA("authenticator", newState);
+      if (!currentlyEnabled) {
+        start2FAEnable("enable_2fa_totp", "Setup Authenticator App 2FA", null);
+      } else {
+        disable2FA("authenticator");
+      }
     });
   }
 

@@ -258,7 +258,9 @@ router.post("/orders", async (req, res) => {
       return res.status(400).json({ error: "Complete delivery address is required." });
     }
 
-    const method = Order.PAYMENT_METHODS.includes(paymentMethod) ? paymentMethod : "COD";
+    if (paymentMethod && paymentMethod !== "COD") {
+      return res.status(400).json({ error: "Online payments must be completed via the payment gateway." });
+    }
     const verifiedItems = [];
     const stockUpdates = [];
 

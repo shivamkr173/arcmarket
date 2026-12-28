@@ -82,10 +82,36 @@ router.get("/users", async (req, res) => {
     if (req.query.role && ALLOWED_ROLES.includes(req.query.role)) {
       filter.role = req.query.role;
     }
-    const users = await User.find(filter)
-      .select("-password -resetPasswordTokenHash -resetPasswordExpiresAt -activityLog")
-      .sort({ createdAt: -1 });
-    res.json({ users });
+    const [users, orderAgg] = await Promise.all([
+      User.find(filter)
+        .select("-password -resetPasswordTokenHash -resetPasswordExpiresAt -otpChallenge -totpSetupKey")
+        .sort({ createdAt: -1 }),
+      Order.aggregate([
+        {
+          $group: {
+            _id: "$user",
+            orderCount: { $sum: 1 },
+            totalSpent: {
+              $sum: { $cond: [{ $ne: ["$status", "Cancelled"] }, "$total", 0] },
+            },
+            lastOrderAt: { $max: "$createdAt" },
+          },
+        },
+      ]),
+    ]);
+
+    const aggMap = new Map(orderAgg.map((a) => [String(a._id), a]));
+    const enriched = users.map((u) => {
+      const obj = u.toObject();
+      const s = aggMap.get(String(u._id)) || { orderCount: 0, totalSpent: 0, lastOrderAt: null };
+      obj.orderCount = s.orderCount;
+      obj.totalSpent = s.totalSpent;
+      obj.lastOrderAt = s.lastOrderAt;
+      obj.passwordStatus = u.authProvider !== "local" && !u.createdAt ? "OAuth" : "Encrypted (bcrypt)";
+      return obj;
+    });
+
+    res.json({ users: enriched });
   } catch (err) {
     console.error("Admin users error:", err);
     res.status(500).json({ error: "Could not load users." });
@@ -223,6 +249,169 @@ router.get("/audit", async (req, res) => {
   } catch (err) {
     console.error("Admin audit error:", err);
     res.status(500).json({ error: "Could not load audit logs." });
+  }
+});
+
+// ===========================================================
+// PAYMENTS & SETTLEMENTS LEDGER (Startup Finance View)
+// ===========================================================
+router.get("/payments", async (req, res) => {
+  try {
+    const orders = await Order.find({})
+      .populate("user", "firstName lastName email phone")
+      .sort({ createdAt: -1 })
+      .limit(500);
+
+    let grossRevenue = 0;
+    let paidOnline = 0;
+    let paidCod = 0;
+    let pendingCod = 0;
+    let refundedAmount = 0;
+
+    for (const o of orders) {
+      if (o.paymentStatus === "Refunded") {
+        refundedAmount += Number(o.total || 0);
+        continue;
+      }
+      if (o.status === "Cancelled") continue;
+
+      grossRevenue += Number(o.total || 0);
+      if (o.paymentMethod === "COD") {
+        if (o.paymentStatus === "Paid") paidCod += Number(o.total || 0);
+        else pendingCod += Number(o.total || 0);
+      } else if (o.paymentStatus === "Paid") {
+        paidOnline += Number(o.total || 0);
+      }
+    }
+
+    // Standard Razorpay India fee estimate: 2% + 18% GST (= 2.36%) on online transactions
+    const estimatedGatewayFee = Math.round(paidOnline * 0.0236);
+    const estimatedNetSettlement = Math.max(0, paidOnline - estimatedGatewayFee);
+
+    res.json({
+      gateway: {
+        razorpayConfigured: Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET),
+        webhookConfigured: Boolean(process.env.RAZORPAY_WEBHOOK_SECRET),
+        businessName: process.env.BUSINESS_NAME || "ArcMarket",
+        businessEmail: process.env.BUSINESS_EMAIL || "support@arcmarket.in",
+        businessGstin: process.env.BUSINESS_GSTIN || "Not configured",
+        webhookUrl: `${process.env.BASE_URL || "https://arcmarket.onrender.com"}/api/payments/razorpay/webhook`,
+      },
+      summary: {
+        grossRevenue,
+        paidOnline,
+        paidCod,
+        pendingCod,
+        refundedAmount,
+        estimatedGatewayFee,
+        estimatedNetSettlement,
+      },
+      transactions: orders.map((o) => ({
+        _id: o._id,
+        orderNumber: o.orderNumber || `ARC-${o._id.toString().slice(-6).toUpperCase()}`,
+        paymentId: o.paymentId || "",
+        razorpayOrderId: o.razorpayOrderId || "",
+        paymentProvider: o.paymentProvider || "cod",
+        paymentMethod: o.paymentMethod || "COD",
+        paymentStatus: o.paymentStatus || "Pending",
+        paymentMeta: o.paymentMeta || {},
+        total: o.total,
+        orderStatus: o.status,
+        customerName: `${o.user?.firstName || ""} ${o.user?.lastName || ""}`.trim() || o.shippingAddress?.fullName || "Customer",
+        customerEmail: o.user?.email || "",
+        customerPhone: o.user?.phone || o.shippingAddress?.phone || "",
+        shippingAddress: o.shippingAddress || {},
+        createdAt: o.createdAt,
+      })),
+    });
+  } catch (err) {
+    console.error("Admin payments error:", err);
+    res.status(500).json({ error: "Could not load payments ledger." });
+  }
+});
+
+router.put("/payments/:orderId/status", async (req, res) => {
+  try {
+    const paymentStatus = String(req.body.paymentStatus || "").trim();
+    if (!Order.PAYMENT_STATUSES.includes(paymentStatus)) {
+      return res.status(400).json({ error: "Invalid payment status." });
+    }
+    const order = await Order.findById(req.params.orderId);
+    if (!order) return res.status(404).json({ error: "Order not found." });
+
+    order.paymentStatus = paymentStatus;
+    order.statusHistory.push({
+      status: order.status,
+      note: `Payment marked "${paymentStatus}" by Admin`,
+      updatedBy: req.session.userId,
+      at: new Date(),
+    });
+    await order.save();
+    await logActivity(req.session.userId, "payment_status_updated", `${order.orderNumber} → ${paymentStatus}`, req.ip);
+
+    res.json({ success: true, order });
+  } catch (err) {
+    console.error("Admin payment status error:", err);
+    res.status(500).json({ error: "Could not update payment status." });
+  }
+});
+
+// ===========================================================
+// CSV EXPORTS (Users / Orders / Payments — for Excel, CA & CRM)
+// ===========================================================
+function csvEscape(v) {
+  const s = String(v ?? "").replace(/"/g, '""');
+  return `"${s}"`;
+}
+
+router.get("/export/:type", async (req, res) => {
+  try {
+    const type = req.params.type;
+    let headers = [];
+    let rows = [];
+
+    if (type === "users") {
+      const users = await User.find({}).select("-password -resetPasswordTokenHash -otpChallenge -totpSetupKey").sort({ createdAt: -1 });
+      headers = ["ID", "First Name", "Last Name", "Email", "Phone", "Gender", "DOB", "City", "State", "Pincode", "Country", "Role", "Provider", "Email Verified", "Phone Verified", "Arc Points", "Active", "Joined"];
+      rows = users.map((u) => [
+        u._id, u.firstName, u.lastName, u.email, u.phone, u.gender, u.dob, u.city, u.state, u.pincode, u.country,
+        u.role, u.authProvider, u.emailVerified, u.phoneVerified, u.arcPoints, u.isActive, u.createdAt?.toISOString(),
+      ]);
+    } else if (type === "orders" || type === "payments") {
+      const orders = await Order.find({}).populate("user", "firstName lastName email phone").sort({ createdAt: -1 });
+      headers = ["Order Number", "Date", "Customer Name", "Customer Email", "Customer Phone", "Items", "Address", "Subtotal", "Shipping", "Discount", "Coupon", "Points Used", "Total", "Payment Method", "Payment Status", "Payment Provider", "Txn ID", "Order Status", "Tracking ID"];
+      rows = orders.map((o) => [
+        o.orderNumber || o._id,
+        o.createdAt?.toISOString(),
+        `${o.user?.firstName || ""} ${o.user?.lastName || ""}`.trim(),
+        o.user?.email || "",
+        o.user?.phone || o.shippingAddress?.phone || "",
+        (o.items || []).map((i) => `${i.name} (${i.size || "Std"}) x${i.qty}`).join(" | "),
+        [o.shippingAddress?.fullName, o.shippingAddress?.line1, o.shippingAddress?.city, o.shippingAddress?.state, o.shippingAddress?.pincode].filter(Boolean).join(", "),
+        o.subtotal || o.total,
+        o.shippingFee || 0,
+        o.discount || 0,
+        o.couponCode || "",
+        o.pointsUsed || 0,
+        o.total,
+        o.paymentMethod || "COD",
+        o.paymentStatus || "Pending",
+        o.paymentProvider || "cod",
+        o.paymentId || "",
+        o.status,
+        o.trackingId || "",
+      ]);
+    } else {
+      return res.status(400).json({ error: "Invalid export type. Use users, orders, or payments." });
+    }
+
+    const csv = [headers.map(csvEscape).join(","), ...rows.map((r) => r.map(csvEscape).join(","))].join("\n");
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="arcmarket-${type}-${new Date().toISOString().slice(0, 10)}.csv"`);
+    res.send(csv);
+  } catch (err) {
+    console.error("CSV export error:", err);
+    res.status(500).json({ error: "Could not export CSV." });
   }
 });
 

@@ -472,4 +472,71 @@ router.post("/demo/confirm", requireAuthApi, paymentLimiter, async (req, res) =>
   }
 });
 
+// ===========================================================
+// RAZORPAY WEBHOOK (Server-to-Server Reconciliation)
+// Configure URL in Razorpay Dashboard: <BASE_URL>/api/payments/razorpay/webhook
+// Events: payment.captured, payment.failed, refund.processed
+// ===========================================================
+router.post("/razorpay/webhook", async (req, res) => {
+  try {
+    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+    if (!webhookSecret) {
+      return res.status(503).json({ error: "RAZORPAY_WEBHOOK_SECRET is not configured." });
+    }
+
+    const signature = String(req.headers["x-razorpay-signature"] || "");
+    const rawBody = req.rawBody ? req.rawBody : JSON.stringify(req.body || {});
+    const expected = crypto.createHmac("sha256", webhookSecret).update(rawBody).digest("hex");
+
+    const valid =
+      expected.length === signature.length &&
+      crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signature));
+
+    if (!valid) {
+      return res.status(400).json({ error: "Invalid webhook signature." });
+    }
+
+    const event = req.body?.event;
+    const paymentEntity = req.body?.payload?.payment?.entity;
+    const rzpOrderId = paymentEntity?.order_id;
+    const rzpPaymentId = paymentEntity?.id;
+
+    if (event === "payment.captured" && rzpOrderId) {
+      const order = await Order.findOne({ razorpayOrderId: rzpOrderId });
+      if (order && order.paymentStatus !== "Paid") {
+        order.paymentStatus = "Paid";
+        order.paymentId = rzpPaymentId || order.paymentId;
+        order.statusHistory.push({
+          status: order.status,
+          note: `Razorpay webhook confirmed payment (${order.paymentId})`,
+          at: new Date(),
+        });
+        await order.save();
+        await notifyAdmins({
+          category: "order",
+          title: `Webhook Confirmed — ${order.orderNumber}`,
+          message: `Razorpay confirmed ₹${order.total} (${order.paymentId}).`,
+          link: `order.html?id=${order._id}`,
+        });
+      }
+    } else if (event === "refund.processed" && rzpPaymentId) {
+      const order = await Order.findOne({ paymentId: rzpPaymentId });
+      if (order) {
+        order.paymentStatus = "Refunded";
+        order.statusHistory.push({
+          status: order.status,
+          note: `Razorpay refund processed (${rzpPaymentId})`,
+          at: new Date(),
+        });
+        await order.save();
+      }
+    }
+
+    res.json({ received: true });
+  } catch (err) {
+    console.error("Razorpay webhook error:", err);
+    res.status(500).json({ error: "Webhook processing failed." });
+  }
+});
+
 module.exports = router;

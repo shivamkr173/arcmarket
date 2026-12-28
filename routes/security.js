@@ -3,121 +3,119 @@ const bcrypt = require("bcryptjs");
 const mongoose = require("mongoose");
 const User = require("../models/User");
 const { requireAuthApi } = require("../middleware/requireAuth");
+const { createRateLimiter } = require("../middleware/rateLimit");
+const { logActivity, revokeUserSessions } = require("../utils/activity");
 
 const router = express.Router();
 
-// Saare routes yahan sirf logged-in user hi use kar sakta hai
+const passwordLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  message: "Too many password update attempts. Please try again later.",
+});
+
 router.use(requireAuthApi);
 
-// helper: user ke activityLog me ek naya event push karo, sirf latest 20 rakho
-async function logActivity(userId, type, meta) {
-  await User.findByIdAndUpdate(userId, {
-    $push: {
-      activityLog: {
-        $each: [{ type, meta, at: new Date() }],
-        $position: 0,
-        $slice: 20,
-      },
-    },
-  });
-}
-
-// ===========================================================
-// SECURITY OVERVIEW - score, 2FA status, activity log
-// ===========================================================
+// GET /api/security/overview -> honest security score, 2FA preferences, activity log
 router.get("/security/overview", async (req, res) => {
   try {
     const user = await User.findById(req.session.userId).select(
-      "twoFactor activityLog email phone createdAt"
+      "twoFactor activityLog email phone password emailVerified authProvider createdAt"
     );
 
-    // Security score - real cheezon ke basis par calculate karte hain
-    let score = 40; // base score: account bana hua hai, password set hai
+    let score = 20;
     const tips = [];
 
-    tips.push({ label: "Email verified", done: true }); // register karne pe email hamesha set hota hai
-    score += 15;
-
-    tips.push({ label: "Password set", done: true });
-    score += 15;
-
-    if (user.twoFactor.authenticatorEnabled || user.twoFactor.smsEnabled || user.twoFactor.emailEnabled) {
-      tips.push({ label: "2FA enabled", done: true });
+    if (user.emailVerified) {
+      tips.push({ label: "Email verified", done: true });
       score += 20;
     } else {
-      tips.push({ label: "Enable 2FA", done: false });
+      tips.push({ label: "Email verification pending", done: false });
+    }
+
+    if (user.password) {
+      tips.push({ label: "Password set", done: true });
+      score += 20;
+    } else {
+      tips.push({ label: `Using ${user.authProvider} SSO`, done: true });
+      score += 20;
+    }
+
+    if (user.twoFactor.authenticatorEnabled || user.twoFactor.smsEnabled || user.twoFactor.emailEnabled) {
+      tips.push({ label: "2FA preference enabled", done: true });
+      score += 25;
+    } else {
+      tips.push({ label: "Enable 2FA preference", done: false });
     }
 
     if (user.phone) {
-      tips.push({ label: "Phone verified", done: true });
-      score += 10;
+      tips.push({ label: "Phone added", done: true });
+      score += 15;
     } else {
       tips.push({ label: "Add phone number", done: false });
     }
 
     score = Math.min(score, 100);
 
-    let scoreLabel = "Fair";
+    let scoreLabel = "Needs Attention";
     if (score >= 85) scoreLabel = "Excellent";
-    else if (score >= 65) scoreLabel = "Good";
+    else if (score >= 60) scoreLabel = "Good";
+    else if (score >= 40) scoreLabel = "Fair";
 
     res.json({
       score,
       scoreLabel,
       tips,
+      hasPassword: Boolean(user.password),
       twoFactor: user.twoFactor,
-      activityLog: user.activityLog.slice(0, 5),
+      activityLog: user.activityLog.slice(0, 8),
     });
   } catch (err) {
     console.error("Security overview error:", err);
-    res.status(500).json({ error: "Security details load nahi ho payi." });
+    res.status(500).json({ error: "Could not load security details." });
   }
 });
 
-// ===========================================================
-// CHANGE PASSWORD - real verification + hashing
-// ===========================================================
-router.put("/security/password", async (req, res) => {
+// PUT /api/security/password -> change password (or set initial password for OAuth users)
+router.put("/security/password", passwordLimiter, async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body;
 
-    if (!currentPassword || !newPassword) {
-      return res.status(400).json({ error: "Current aur new password dono zaroori hain." });
-    }
-    if (newPassword.length < 8) {
-      return res.status(400).json({ error: "Naya password kam se kam 8 characters ka hona chahiye." });
+    if (!newPassword || String(newPassword).length < 8) {
+      return res.status(400).json({ error: "New password must be at least 8 characters." });
     }
 
     const user = await User.findById(req.session.userId);
-    const isMatch = await bcrypt.compare(currentPassword, user.password);
-    if (!isMatch) {
-      return res.status(401).json({ error: "Current password galat hai." });
+    if (user.password) {
+      if (!currentPassword) {
+        return res.status(400).json({ error: "Current password and new password are both required." });
+      }
+      const isMatch = await bcrypt.compare(String(currentPassword), user.password);
+      if (!isMatch) {
+        return res.status(401).json({ error: "Current password is incorrect." });
+      }
+      const isSamePassword = await bcrypt.compare(String(newPassword), user.password);
+      if (isSamePassword) {
+        return res.status(400).json({ error: "New password must be different from your current password." });
+      }
     }
 
-    const isSamePassword = await bcrypt.compare(newPassword, user.password);
-    if (isSamePassword) {
-      return res.status(400).json({ error: "Naya password purane se alag hona chahiye." });
-    }
-
-    user.password = await bcrypt.hash(newPassword, 10);
+    user.password = await bcrypt.hash(String(newPassword), 10);
     await user.save();
 
-    await logActivity(user._id, "password_changed", "Password successfully updated");
+    await logActivity(user._id, "password_changed", user.password ? "Password updated" : "Password created");
 
     res.json({ success: true });
   } catch (err) {
     console.error("Change password error:", err);
-    res.status(500).json({ error: "Password change nahi ho paaya." });
+    res.status(500).json({ error: "Could not update password." });
   }
 });
 
-// ===========================================================
-// 2FA TOGGLES - real settings, DB me save hote hain
-// ===========================================================
+// PUT /api/security/2fa -> saves 2FA preferences
 router.put("/security/2fa", async (req, res) => {
   try {
-    const { method, enabled } = req.body; // method: "authenticator" | "sms" | "email"
-
+    const { method, enabled } = req.body;
     if (!["authenticator", "sms", "email"].includes(method)) {
       return res.status(400).json({ error: "Invalid 2FA method." });
     }
@@ -128,12 +126,17 @@ router.put("/security/2fa", async (req, res) => {
       email: "twoFactor.emailEnabled",
     };
 
-    const update = {};
-    update[fieldMap[method]] = !!enabled;
+    const user = await User.findByIdAndUpdate(
+      req.session.userId,
+      { [fieldMap[method]]: Boolean(enabled) },
+      { new: true }
+    ).select("twoFactor");
 
-    const user = await User.findByIdAndUpdate(req.session.userId, update, { new: true }).select("twoFactor");
-
-    const methodLabel = { authenticator: "Authenticator App", sms: "SMS Verification", email: "Email Verification" };
+    const methodLabel = {
+      authenticator: "Authenticator App",
+      sms: "SMS Verification",
+      email: "Email Verification",
+    };
     await logActivity(
       req.session.userId,
       "2fa_toggled",
@@ -143,26 +146,25 @@ router.put("/security/2fa", async (req, res) => {
     res.json({ success: true, twoFactor: user.twoFactor });
   } catch (err) {
     console.error("2FA toggle error:", err);
-    res.status(500).json({ error: "2FA setting update nahi ho payi." });
+    res.status(500).json({ error: "Could not update 2FA preference." });
   }
 });
 
-// ===========================================================
-// ACTIVE SESSIONS - real MongoDB-backed express-sessions se
-// ===========================================================
-
-// GET /api/security/sessions -> is user ke saare active sessions (jitne bhi devices/browsers pe login hai)
+// GET /api/security/sessions -> scoped MongoDB lookup for current user's sessions
 router.get("/security/sessions", async (req, res) => {
   try {
     const sessionsCollection = mongoose.connection.db.collection("sessions");
-    const allSessions = await sessionsCollection.find({}).toArray();
+    const safeId = String(req.session.userId).replace(/[^a-f0-9]/gi, "");
+    const docs = await sessionsCollection
+      .find({ session: { $regex: new RegExp(`"userId":"${safeId}"`) } })
+      .toArray();
 
     const mySessions = [];
-    for (const doc of allSessions) {
+    for (const doc of docs) {
       let sessionData;
       try {
         sessionData = typeof doc.session === "string" ? JSON.parse(doc.session) : doc.session;
-      } catch (e) {
+      } catch {
         continue;
       }
       if (sessionData && String(sessionData.userId) === String(req.session.userId)) {
@@ -177,7 +179,6 @@ router.get("/security/sessions", async (req, res) => {
       }
     }
 
-    // current session sabse upar, phir naye se purane
     mySessions.sort((a, b) => {
       if (a.isCurrent) return -1;
       if (b.isCurrent) return 1;
@@ -187,29 +188,29 @@ router.get("/security/sessions", async (req, res) => {
     res.json({ sessions: mySessions });
   } catch (err) {
     console.error("Get sessions error:", err);
-    res.status(500).json({ error: "Sessions load nahi ho paaye." });
+    res.status(500).json({ error: "Could not load active sessions." });
   }
 });
 
-// POST /api/security/sessions/:id/revoke -> ek specific session ko logout kar do
+// POST /api/security/sessions/:id/revoke
 router.post("/security/sessions/:id/revoke", async (req, res) => {
   try {
     const sessionsCollection = mongoose.connection.db.collection("sessions");
     const doc = await sessionsCollection.findOne({ _id: req.params.id });
 
     if (!doc) {
-      return res.status(404).json({ error: "Session nahi mila." });
+      return res.status(404).json({ error: "Session not found." });
     }
 
     let sessionData;
     try {
       sessionData = typeof doc.session === "string" ? JSON.parse(doc.session) : doc.session;
-    } catch (e) {
+    } catch {
       return res.status(400).json({ error: "Invalid session data." });
     }
 
     if (String(sessionData.userId) !== String(req.session.userId)) {
-      return res.status(403).json({ error: "Yeh session tumhara nahi hai." });
+      return res.status(403).json({ error: "You cannot revoke another user's session." });
     }
 
     await sessionsCollection.deleteOne({ _id: req.params.id });
@@ -218,39 +219,19 @@ router.post("/security/sessions/:id/revoke", async (req, res) => {
     res.json({ success: true });
   } catch (err) {
     console.error("Revoke session error:", err);
-    res.status(500).json({ error: "Session revoke nahi ho paaya." });
+    res.status(500).json({ error: "Could not revoke session." });
   }
 });
 
-// POST /api/security/sessions/revoke-others -> current ke alawa sab sessions logout kar do
+// POST /api/security/sessions/revoke-others
 router.post("/security/sessions/revoke-others", async (req, res) => {
   try {
-    const sessionsCollection = mongoose.connection.db.collection("sessions");
-    const allSessions = await sessionsCollection.find({}).toArray();
-
-    let revokedCount = 0;
-    for (const doc of allSessions) {
-      if (doc._id === req.sessionID) continue; // apna current session mat hatao
-
-      let sessionData;
-      try {
-        sessionData = typeof doc.session === "string" ? JSON.parse(doc.session) : doc.session;
-      } catch (e) {
-        continue;
-      }
-
-      if (sessionData && String(sessionData.userId) === String(req.session.userId)) {
-        await sessionsCollection.deleteOne({ _id: doc._id });
-        revokedCount++;
-      }
-    }
-
+    const revokedCount = await revokeUserSessions(req.session.userId, req.sessionID);
     await logActivity(req.session.userId, "session_revoked", `Signed out of ${revokedCount} other session(s)`);
-
     res.json({ success: true, revokedCount });
   } catch (err) {
     console.error("Revoke other sessions error:", err);
-    res.status(500).json({ error: "Sessions revoke nahi ho paaye." });
+    res.status(500).json({ error: "Could not revoke other sessions." });
   }
 });
 

@@ -7,24 +7,26 @@ const mongoose = require("mongoose");
 const session = require("express-session");
 const MongoStore = require("connect-mongo");
 
-// Kuch networks/ISPs (Jio, Airtel routers, college/office wifi) MongoDB Atlas ki
-// "SRV" DNS query ko block kar dete hain, jisse "querySrv ECONNREFUSED" error aati hai.
-// Google ka public DNS use karke isko fix karte hain.
+// Workaround for ISP/campus DNS blocking MongoDB Atlas SRV lookups
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
+const Product = require("./models/Product");
+const { seedCatalogIfEmpty } = require("./scripts/seed");
+
 const authRoutes = require("./routes/auth");
+const oauthRoutes = require("./routes/oauth");
 const accountRoutes = require("./routes/account");
 const securityRoutes = require("./routes/security");
-const { requireAuthPage } = require("./middleware/requireAuth");
+const employeeRoutes = require("./routes/employee");
+const adminRoutes = require("./routes/admin");
+const { requireAuthPage, requireRolePage } = require("./middleware/requireAuth");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const MONGODB_URI = process.env.MONGODB_URI;
-const SESSION_SECRET = process.env.SESSION_SECRET || "arcmarket-dev-secret-change-me";
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
+const SESSION_SECRET = process.env.SESSION_SECRET || (IS_PRODUCTION ? "" : "arcmarket-dev-secret-change-me");
 
-// Render (aur ज्यादातर hosting) reverse proxy ke peeche chalte hain, isse req.ip
-// sahi real client IP dikhayega, proxy ka IP nahi
 app.set("trust proxy", 1);
 
 if (!MONGODB_URI) {
@@ -32,27 +34,40 @@ if (!MONGODB_URI) {
   process.exit(1);
 }
 
-// ---------------------------------------------------------
-// MongoDB se connect karo
-// ---------------------------------------------------------
+if (!SESSION_SECRET) {
+  console.error("ERROR: SESSION_SECRET must be set when NODE_ENV=production.");
+  process.exit(1);
+}
+
+// Basic security headers (zero extra dependency)
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
+});
+
+// Connect to MongoDB & seed initial catalog idempotently
 mongoose
   .connect(MONGODB_URI)
-  .then(() => console.log("✅ MongoDB connected"))
+  .then(async () => {
+    console.log("✅ MongoDB connected");
+    try {
+      const added = await seedCatalogIfEmpty();
+      if (added > 0) console.log(`✅ Seeded ${added} catalog product(s)`);
+    } catch (seedErr) {
+      console.error("⚠️ Catalog seed warning:", seedErr.message);
+    }
+  })
   .catch((err) => {
     console.error("❌ MongoDB connection error:", err.message);
     process.exit(1);
   });
 
-// ---------------------------------------------------------
-// Body parsers - form data aur JSON dono parse karne ke liye
-// ---------------------------------------------------------
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
-// ---------------------------------------------------------
-// Sessions - MongoDB me hi store honge (connect-mongo), taaki
-// server restart hone par bhi login session zinda rahe
-// ---------------------------------------------------------
+// Sessions stored in MongoDB (connect-mongo)
 app.use(
   session({
     secret: SESSION_SECRET,
@@ -60,28 +75,54 @@ app.use(
     saveUninitialized: false,
     store: MongoStore.create({ mongoUrl: MONGODB_URI }),
     cookie: {
-      maxAge: 1000 * 60 * 60 * 24 * 7, // 7 din tak login yaad rahega
+      maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
       httpOnly: true,
-      secure: IS_PRODUCTION, // Render pe production me HTTPS hoti hai
+      secure: IS_PRODUCTION,
       sameSite: "lax",
     },
   })
 );
 
-// ---------------------------------------------------------
-// Auth API routes (/api/register, /api/login, /api/logout, /api/me)
-// ---------------------------------------------------------
+// Public catalog endpoint
+app.get("/api/products", async (req, res) => {
+  try {
+    const products = await Product.find({ isActive: true }).sort({ page: 1, name: 1 });
+    res.json({ products });
+  } catch (err) {
+    console.error("Public products error:", err);
+    res.status(500).json({ error: "Could not load products." });
+  }
+});
+
+// OAuth routes (/auth/google, /auth/github, /api/oauth/status)
+app.use(oauthRoutes);
+
+// API routes
 app.use("/api", authRoutes);
 app.use("/api", accountRoutes);
 app.use("/api", securityRoutes);
+app.use("/api/employee", employeeRoutes);
+app.use("/api/admin", adminRoutes);
 
-// ---------------------------------------------------------
-// Protected HTML pages - inhe sirf login hone ke baad hi dekh sakte hain.
-// Static middleware se PEHLE define karna zaroori hai.
-// ---------------------------------------------------------
-app.get("/dashboard.html", requireAuthPage, (req, res) => {
+// ===========================================================
+// Protected HTML pages (mounted BEFORE express.static)
+// ===========================================================
+// Customer panel
+app.get("/dashboard.html", requireRolePage("customer"), (req, res) => {
   res.sendFile(path.join(__dirname, "public", "dashboard.html"));
 });
+
+// Employee panel (accessible to employees and admins)
+app.get("/employee.html", requireRolePage("employee", "admin"), (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "employee.html"));
+});
+
+// Admin panel (strictly admin only)
+app.get("/admin.html", requireRolePage("admin"), (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "admin.html"));
+});
+
+// Shared authenticated account pages (all roles)
 app.get("/profile.html", requireAuthPage, (req, res) => {
   res.sendFile(path.join(__dirname, "public", "profile.html"));
 });
@@ -89,11 +130,9 @@ app.get("/security.html", requireAuthPage, (req, res) => {
   res.sendFile(path.join(__dirname, "public", "security.html"));
 });
 
-// ---------------------------------------------------------
-// Baaki sab static files (index.html, log.html, register.html, css, js, images)
-// ---------------------------------------------------------
+// Static assets & public pages
 app.use(express.static(path.join(__dirname, "public")));
 
 app.listen(PORT, () => {
-  console.log(`🚀 ArcMarket server chal raha hai: http://localhost:${PORT}`);
+  console.log(`🚀 ArcMarket server running at http://localhost:${PORT}`);
 });

@@ -9,9 +9,18 @@ const ORDER_STATUSES = [
   "Cancelled",
 ];
 
+const PAYMENT_METHODS = ["COD", "UPI", "CARD"];
+const PAYMENT_STATUSES = ["Pending", "Paid", "Refunded"];
+
 // Order stores item snapshots so historical prices stay intact even if catalog prices change
 const orderSchema = new mongoose.Schema(
   {
+    orderNumber: {
+      type: String,
+      unique: true,
+      sparse: true,
+      index: true,
+    },
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -20,12 +29,35 @@ const orderSchema = new mongoose.Schema(
     },
     items: [
       {
+        productId: { type: mongoose.Schema.Types.ObjectId, ref: "Product", default: null },
         name: { type: String, required: true },
         price: { type: Number, required: true, min: 0 },
+        size: { type: String, default: "Standard" },
+        image: { type: String, default: "image/dress.jpg" },
         qty: { type: Number, required: true, min: 1 },
       },
     ],
+    subtotal: { type: Number, default: 0, min: 0 },
+    shippingFee: { type: Number, default: 0, min: 0 },
+    discount: { type: Number, default: 0, min: 0 },
+    couponCode: { type: String, default: null },
+    pointsUsed: { type: Number, default: 0, min: 0 },
     total: { type: Number, required: true, min: 0 },
+    paymentMethod: {
+      type: String,
+      enum: PAYMENT_METHODS,
+      default: "COD",
+    },
+    paymentStatus: {
+      type: String,
+      enum: PAYMENT_STATUSES,
+      default: "Pending",
+    },
+    trackingId: {
+      type: String,
+      default: "",
+      trim: true,
+    },
     shippingAddress: {
       fullName: String,
       phone: String,
@@ -48,6 +80,8 @@ const orderSchema = new mongoose.Schema(
         at: { type: Date, default: Date.now },
       },
     ],
+    cancelledAt: { type: Date, default: null },
+    cancelReason: { type: String, default: "" },
     updatedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -58,6 +92,15 @@ const orderSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+orderSchema.pre("validate", function (next) {
+  if (!this.orderNumber && this._id) {
+    this.orderNumber = "ARC-" + String(this._id).slice(-6).toUpperCase();
+  }
+  next();
+});
+
 orderSchema.statics.STATUSES = ORDER_STATUSES;
+orderSchema.statics.PAYMENT_METHODS = PAYMENT_METHODS;
+orderSchema.statics.PAYMENT_STATUSES = PAYMENT_STATUSES;
 
 module.exports = mongoose.model("Order", orderSchema);

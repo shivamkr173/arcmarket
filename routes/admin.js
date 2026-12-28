@@ -3,12 +3,13 @@ const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 const Order = require("../models/Order");
 const Product = require("../models/Product");
+const Coupon = require("../models/Coupon");
+const Review = require("../models/Review");
 const { requireRoleApi } = require("../middleware/requireAuth");
 const { logActivity, revokeUserSessions } = require("../utils/activity");
 
 const router = express.Router();
 
-// Strictly admin-only routes
 router.use(requireRoleApi("admin"));
 
 const ALLOWED_ROLES = ["customer", "employee", "admin"];
@@ -26,6 +27,8 @@ router.get("/overview", async (req, res) => {
       employeesCount,
       adminsCount,
       activeProducts,
+      activeCoupons,
+      totalReviews,
       recentOrders,
     ] = await Promise.all([
       Order.aggregate([
@@ -39,17 +42,17 @@ router.get("/overview", async (req, res) => {
       User.countDocuments({ role: "employee" }),
       User.countDocuments({ role: "admin" }),
       Product.countDocuments({ isActive: true }),
+      Coupon.countDocuments({ isActive: true }),
+      Review.countDocuments(),
       Order.find({})
         .populate("user", "firstName lastName email")
         .sort({ createdAt: -1 })
         .limit(8),
     ]);
 
-    const totalRevenue = revenueAgg[0]?.totalRevenue || 0;
-
     res.json({
       stats: {
-        totalRevenue,
+        totalRevenue: revenueAgg[0]?.totalRevenue || 0,
         totalOrders,
         pendingOrders,
         deliveredOrders,
@@ -57,6 +60,8 @@ router.get("/overview", async (req, res) => {
         employeesCount,
         adminsCount,
         activeProducts,
+        activeCoupons,
+        totalReviews,
       },
       recentOrders,
     });
@@ -75,11 +80,9 @@ router.get("/users", async (req, res) => {
     if (req.query.role && ALLOWED_ROLES.includes(req.query.role)) {
       filter.role = req.query.role;
     }
-
     const users = await User.find(filter)
       .select("-password -resetPasswordTokenHash -resetPasswordExpiresAt -activityLog")
       .sort({ createdAt: -1 });
-
     res.json({ users });
   } catch (err) {
     console.error("Admin users error:", err);
@@ -87,7 +90,6 @@ router.get("/users", async (req, res) => {
   }
 });
 
-// POST /api/admin/users -> create customer / employee / admin account
 router.post("/users", async (req, res) => {
   try {
     const { firstName, lastName, email, password, role, phone } = req.body;
@@ -97,20 +99,12 @@ router.post("/users", async (req, res) => {
     if (!firstName || !cleanEmail || !password) {
       return res.status(400).json({ error: "First name, email and password are required." });
     }
-    if (!EMAIL_RE.test(cleanEmail)) {
-      return res.status(400).json({ error: "Please enter a valid email address." });
-    }
-    if (!ALLOWED_ROLES.includes(targetRole)) {
-      return res.status(400).json({ error: "Invalid role." });
-    }
-    if (String(password).length < 8) {
-      return res.status(400).json({ error: "Password must be at least 8 characters." });
-    }
+    if (!EMAIL_RE.test(cleanEmail)) return res.status(400).json({ error: "Please enter a valid email address." });
+    if (!ALLOWED_ROLES.includes(targetRole)) return res.status(400).json({ error: "Invalid role." });
+    if (String(password).length < 8) return res.status(400).json({ error: "Password must be at least 8 characters." });
 
     const existing = await User.findOne({ email: cleanEmail });
-    if (existing) {
-      return res.status(409).json({ error: "A user with this email already exists." });
-    }
+    if (existing) return res.status(409).json({ error: "A user with this email already exists." });
 
     const hashedPassword = await bcrypt.hash(String(password), 10);
     const user = await User.create({
@@ -126,7 +120,6 @@ router.post("/users", async (req, res) => {
     });
 
     await logActivity(req.session.userId, "user_created", `Created ${targetRole}: ${cleanEmail}`);
-
     res.status(201).json({
       success: true,
       user: {
@@ -145,27 +138,15 @@ router.post("/users", async (req, res) => {
   }
 });
 
-// PUT /api/admin/users/:id/role
 router.put("/users/:id/role", async (req, res) => {
   try {
     const newRole = String(req.body.role || "").trim();
-    if (!ALLOWED_ROLES.includes(newRole)) {
-      return res.status(400).json({ error: "Invalid role." });
-    }
+    if (!ALLOWED_ROLES.includes(newRole)) return res.status(400).json({ error: "Invalid role." });
     if (String(req.params.id) === String(req.session.userId) && newRole !== "admin") {
       return res.status(400).json({ error: "You cannot remove your own admin role." });
     }
-
-    const user = await User.findByIdAndUpdate(
-      req.params.id,
-      { role: newRole },
-      { new: true }
-    ).select("-password -resetPasswordTokenHash");
-
-    if (!user) {
-      return res.status(404).json({ error: "User not found." });
-    }
-
+    const user = await User.findByIdAndUpdate(req.params.id, { role: newRole }, { new: true }).select("-password -resetPasswordTokenHash");
+    if (!user) return res.status(404).json({ error: "User not found." });
     await logActivity(req.session.userId, "role_changed", `${user.email} → ${newRole}`);
     res.json({ success: true, user });
   } catch (err) {
@@ -174,29 +155,16 @@ router.put("/users/:id/role", async (req, res) => {
   }
 });
 
-// PUT /api/admin/users/:id/status (activate / suspend)
 router.put("/users/:id/status", async (req, res) => {
   try {
     const isActive = Boolean(req.body.isActive);
     if (String(req.params.id) === String(req.session.userId) && !isActive) {
       return res.status(400).json({ error: "You cannot suspend your own account." });
     }
-
-    const user = await User.findByIdAndUpdate(
-      req.params.id,
-      { isActive },
-      { new: true }
-    ).select("-password -resetPasswordTokenHash");
-
-    if (!user) {
-      return res.status(404).json({ error: "User not found." });
-    }
-
-    if (!isActive) {
-      await revokeUserSessions(user._id);
-    }
+    const user = await User.findByIdAndUpdate(req.params.id, { isActive }, { new: true }).select("-password -resetPasswordTokenHash");
+    if (!user) return res.status(404).json({ error: "User not found." });
+    if (!isActive) await revokeUserSessions(user._id);
     await logActivity(req.session.userId, "user_status_changed", `${user.email} → ${isActive ? "active" : "suspended"}`);
-
     res.json({ success: true, user });
   } catch (err) {
     console.error("Admin status error:", err);
@@ -220,28 +188,45 @@ router.get("/products", async (req, res) => {
 router.post("/products", async (req, res) => {
   try {
     const name = String(req.body.name || "").trim();
+    const brand = String(req.body.brand || "ArcMarket").trim().slice(0, 60);
     const price = Number(req.body.price);
+    const mrp = req.body.mrp !== undefined && req.body.mrp !== "" ? Number(req.body.mrp) : price;
     const stock = req.body.stock === undefined ? 25 : Number(req.body.stock);
     const category = String(req.body.category || "Luxury").trim().slice(0, 50);
     const page = ["index", "new", "catalog"].includes(req.body.page) ? req.body.page : "catalog";
+    const image = String(req.body.image || "image/dress.jpg").trim().slice(0, 300);
+    const badge = String(req.body.badge || "").trim().slice(0, 20);
     const description = String(req.body.description || "").trim().slice(0, 500);
+    const tags = Array.isArray(req.body.tags)
+      ? req.body.tags.map((t) => String(t).trim().toLowerCase()).filter(Boolean)
+      : String(req.body.tags || "").split(",").map((t) => t.trim().toLowerCase()).filter(Boolean);
+    const sizes = Array.isArray(req.body.sizes)
+      ? req.body.sizes.map((s) => String(s).trim()).filter(Boolean)
+      : String(req.body.sizes || "").split(",").map((s) => s.trim()).filter(Boolean);
 
-    if (!name || name.length > 150) {
-      return res.status(400).json({ error: "Valid product name is required." });
-    }
-    if (!Number.isFinite(price) || price < 0) {
-      return res.status(400).json({ error: "Price must be a valid non-negative number." });
-    }
-    if (!Number.isInteger(stock) || stock < 0) {
-      return res.status(400).json({ error: "Stock must be a non-negative integer." });
-    }
+    if (!name || name.length > 150) return res.status(400).json({ error: "Valid product name is required." });
+    if (!Number.isFinite(price) || price < 0) return res.status(400).json({ error: "Price must be a valid non-negative number." });
+    if (!Number.isInteger(stock) || stock < 0) return res.status(400).json({ error: "Stock must be a non-negative integer." });
 
     const exists = await Product.findOne({ name });
-    if (exists) {
-      return res.status(409).json({ error: "A product with this name already exists." });
-    }
+    if (exists) return res.status(409).json({ error: "A product with this name already exists." });
 
-    const product = await Product.create({ name, price, stock, category, page, description, isActive: true });
+    const product = await Product.create({
+      name,
+      slug: Product.makeSlug(name),
+      brand,
+      price,
+      mrp: Number.isFinite(mrp) && mrp >= price ? mrp : price,
+      stock,
+      category,
+      page,
+      image,
+      badge,
+      description,
+      tags,
+      sizes: sizes.length ? sizes : ["Standard"],
+      isActive: true,
+    });
     res.status(201).json({ success: true, product });
   } catch (err) {
     console.error("Admin create product error:", err);
@@ -256,11 +241,17 @@ router.put("/products/:id", async (req, res) => {
       const name = String(req.body.name).trim();
       if (!name || name.length > 150) return res.status(400).json({ error: "Invalid product name." });
       update.name = name;
+      update.slug = Product.makeSlug(name);
     }
+    if (req.body.brand !== undefined) update.brand = String(req.body.brand).trim().slice(0, 60);
     if (req.body.price !== undefined) {
       const price = Number(req.body.price);
       if (!Number.isFinite(price) || price < 0) return res.status(400).json({ error: "Invalid price." });
       update.price = price;
+    }
+    if (req.body.mrp !== undefined) {
+      const mrp = Number(req.body.mrp);
+      if (Number.isFinite(mrp) && mrp >= 0) update.mrp = mrp;
     }
     if (req.body.stock !== undefined) {
       const stock = Number(req.body.stock);
@@ -268,13 +259,25 @@ router.put("/products/:id", async (req, res) => {
       update.stock = stock;
     }
     if (req.body.category !== undefined) update.category = String(req.body.category).trim().slice(0, 50);
+    if (req.body.page && ["index", "new", "catalog"].includes(req.body.page)) update.page = req.body.page;
+    if (req.body.image !== undefined) update.image = String(req.body.image).trim().slice(0, 300);
+    if (req.body.badge !== undefined) update.badge = String(req.body.badge).trim().slice(0, 20);
     if (req.body.description !== undefined) update.description = String(req.body.description).trim().slice(0, 500);
+    if (req.body.tags !== undefined) {
+      update.tags = Array.isArray(req.body.tags)
+        ? req.body.tags.map((t) => String(t).trim().toLowerCase()).filter(Boolean)
+        : String(req.body.tags).split(",").map((t) => t.trim().toLowerCase()).filter(Boolean);
+    }
+    if (req.body.sizes !== undefined) {
+      const sizes = Array.isArray(req.body.sizes)
+        ? req.body.sizes.map((s) => String(s).trim()).filter(Boolean)
+        : String(req.body.sizes).split(",").map((s) => s.trim()).filter(Boolean);
+      update.sizes = sizes.length ? sizes : ["Standard"];
+    }
     if (typeof req.body.isActive === "boolean") update.isActive = req.body.isActive;
 
     const product = await Product.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true });
-    if (!product) {
-      return res.status(404).json({ error: "Product not found." });
-    }
+    if (!product) return res.status(404).json({ error: "Product not found." });
     res.json({ success: true, product });
   } catch (err) {
     console.error("Admin update product error:", err);
@@ -285,13 +288,119 @@ router.put("/products/:id", async (req, res) => {
 router.delete("/products/:id", async (req, res) => {
   try {
     const product = await Product.findByIdAndDelete(req.params.id);
-    if (!product) {
-      return res.status(404).json({ error: "Product not found." });
-    }
+    if (!product) return res.status(404).json({ error: "Product not found." });
     res.json({ success: true });
   } catch (err) {
     console.error("Admin delete product error:", err);
     res.status(500).json({ error: "Could not delete product." });
+  }
+});
+
+// ===========================================================
+// COUPONS CRUD
+// ===========================================================
+router.get("/coupons", async (req, res) => {
+  try {
+    const coupons = await Coupon.find({}).sort({ createdAt: -1 });
+    res.json({ coupons });
+  } catch (err) {
+    console.error("Admin coupons error:", err);
+    res.status(500).json({ error: "Could not load coupons." });
+  }
+});
+
+router.post("/coupons", async (req, res) => {
+  try {
+    const code = String(req.body.code || "").toUpperCase().trim().replace(/[^A-Z0-9_-]/g, "");
+    const discountType = req.body.discountType === "flat" ? "flat" : "percent";
+    const value = Number(req.body.value);
+    const minOrder = Number(req.body.minOrder || 0);
+    const maxDiscount = Number(req.body.maxDiscount || 0);
+    const usageLimit = Number(req.body.usageLimit || 0);
+    const description = String(req.body.description || "").trim().slice(0, 150);
+    const expiresAt = req.body.expiresAt ? new Date(req.body.expiresAt) : null;
+
+    if (!code || code.length < 3) return res.status(400).json({ error: "Coupon code must be at least 3 characters." });
+    if (!Number.isFinite(value) || value < 1) return res.status(400).json({ error: "Discount value must be positive." });
+    if (discountType === "percent" && value > 90) return res.status(400).json({ error: "Percent discount cannot exceed 90%." });
+
+    const existing = await Coupon.findOne({ code });
+    if (existing) return res.status(409).json({ error: "Coupon code already exists." });
+
+    const coupon = await Coupon.create({
+      code,
+      description,
+      discountType,
+      value,
+      minOrder: Math.max(0, minOrder),
+      maxDiscount: Math.max(0, maxDiscount),
+      usageLimit: Math.max(0, Math.round(usageLimit)),
+      expiresAt,
+      isActive: true,
+    });
+    res.status(201).json({ success: true, coupon });
+  } catch (err) {
+    console.error("Admin create coupon error:", err);
+    res.status(500).json({ error: "Could not create coupon." });
+  }
+});
+
+router.put("/coupons/:id", async (req, res) => {
+  try {
+    const update = {};
+    if (typeof req.body.isActive === "boolean") update.isActive = req.body.isActive;
+    if (req.body.description !== undefined) update.description = String(req.body.description).trim().slice(0, 150);
+    const coupon = await Coupon.findByIdAndUpdate(req.params.id, update, { new: true });
+    if (!coupon) return res.status(404).json({ error: "Coupon not found." });
+    res.json({ success: true, coupon });
+  } catch (err) {
+    console.error("Admin update coupon error:", err);
+    res.status(500).json({ error: "Could not update coupon." });
+  }
+});
+
+router.delete("/coupons/:id", async (req, res) => {
+  try {
+    await Coupon.findByIdAndDelete(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Admin delete coupon error:", err);
+    res.status(500).json({ error: "Could not delete coupon." });
+  }
+});
+
+// ===========================================================
+// REVIEWS MODERATION
+// ===========================================================
+router.get("/reviews", async (req, res) => {
+  try {
+    const reviews = await Review.find({})
+      .populate("product", "name slug")
+      .sort({ createdAt: -1 })
+      .limit(100);
+    res.json({ reviews });
+  } catch (err) {
+    console.error("Admin reviews error:", err);
+    res.status(500).json({ error: "Could not load reviews." });
+  }
+});
+
+router.delete("/reviews/:id", async (req, res) => {
+  try {
+    const review = await Review.findByIdAndDelete(req.params.id);
+    if (!review) return res.status(404).json({ error: "Review not found." });
+    const agg = await Review.aggregate([
+      { $match: { product: review.product } },
+      { $group: { _id: "$product", avg: { $avg: "$rating" }, count: { $sum: 1 } } },
+    ]);
+    await Product.findByIdAndUpdate(review.product, {
+      ratingAvg: agg.length ? Math.round(agg[0].avg * 10) / 10 : 0,
+      ratingCount: agg.length ? agg[0].count : 0,
+    });
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Admin delete review error:", err);
+    res.status(500).json({ error: "Could not delete review." });
   }
 });
 
@@ -309,7 +418,6 @@ router.get("/orders", async (req, res) => {
       .populate("updatedBy", "firstName lastName role")
       .sort({ createdAt: -1 })
       .limit(300);
-
     res.json({ orders });
   } catch (err) {
     console.error("Admin orders error:", err);
@@ -321,23 +429,24 @@ router.put("/orders/:id/status", async (req, res) => {
   try {
     const status = String(req.body.status || "").trim();
     const note = String(req.body.note || "").trim().slice(0, 200);
-    if (!Order.STATUSES.includes(status)) {
-      return res.status(400).json({ error: "Invalid order status." });
-    }
+    const trackingId = req.body.trackingId !== undefined ? String(req.body.trackingId).trim().slice(0, 60) : undefined;
+    if (!Order.STATUSES.includes(status)) return res.status(400).json({ error: "Invalid order status." });
 
     const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ error: "Order not found." });
 
     order.status = status;
+    if (trackingId !== undefined) order.trackingId = trackingId;
+    if (status === "Delivered" && order.paymentMethod === "COD") order.paymentStatus = "Paid";
+    if (status === "Cancelled" && order.paymentStatus === "Paid") order.paymentStatus = "Refunded";
     order.updatedBy = req.session.userId;
     order.statusHistory.push({
       status,
-      note: note || `Updated by Admin to ${status}`,
+      note: note || `Updated by Admin to ${status}${trackingId ? ` (Tracking: ${trackingId})` : ""}`,
       updatedBy: req.session.userId,
       at: new Date(),
     });
     await order.save();
-
     res.json({ success: true, order });
   } catch (err) {
     console.error("Admin order status error:", err);

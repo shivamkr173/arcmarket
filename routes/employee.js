@@ -93,6 +93,7 @@ router.put("/orders/:id/status", async (req, res) => {
   try {
     const status = String(req.body.status || "").trim();
     const note = String(req.body.note || "").trim().slice(0, 200);
+    const trackingId = req.body.trackingId !== undefined ? String(req.body.trackingId).trim().slice(0, 60) : undefined;
 
     if (!Order.STATUSES.includes(status)) {
       return res.status(400).json({ error: "Invalid order status." });
@@ -104,10 +105,13 @@ router.put("/orders/:id/status", async (req, res) => {
     }
 
     order.status = status;
+    if (trackingId !== undefined) order.trackingId = trackingId;
+    if (status === "Delivered" && order.paymentMethod === "COD") order.paymentStatus = "Paid";
+    if (status === "Cancelled" && order.paymentStatus === "Paid") order.paymentStatus = "Refunded";
     order.updatedBy = req.session.userId;
     order.statusHistory.push({
       status,
-      note: note || `Status updated to ${status}`,
+      note: note || `Status updated to ${status}${trackingId ? ` (Tracking: ${trackingId})` : ""}`,
       updatedBy: req.session.userId,
       at: new Date(),
     });

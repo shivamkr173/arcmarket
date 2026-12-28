@@ -68,6 +68,18 @@ const userSchema = new mongoose.Schema(
       },
     ],
 
+    // Server-synced shopping bag (merged with guest localStorage on login)
+    cart: [
+      {
+        productId: { type: mongoose.Schema.Types.ObjectId, ref: "Product", default: null },
+        name: { type: String, required: true },
+        price: { type: Number, required: true, min: 0 },
+        size: { type: String, default: "Standard" },
+        qty: { type: Number, required: true, min: 1, max: 50 },
+        image: { type: String, default: "image/dress.jpg" },
+      },
+    ],
+
     // Wishlist items
     wishlist: [
       {

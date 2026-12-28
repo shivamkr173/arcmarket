@@ -1,0 +1,32 @@
+module.exports = [
+  {
+    code: "ARC10",
+    description: "10% off on orders above ₹999 (max ₹750)",
+    discountType: "percent",
+    value: 10,
+    minOrder: 999,
+    maxDiscount: 750,
+    usageLimit: 0,
+    isActive: true,
+  },
+  {
+    code: "WELCOME500",
+    description: "Flat ₹500 off on orders above ₹1,999",
+    discountType: "flat",
+    value: 500,
+    minOrder: 1999,
+    maxDiscount: 0,
+    usageLimit: 0,
+    isActive: true,
+  },
+  {
+    code: "LUXE20",
+    description: "20% off luxury orders above ₹4,999 (max ₹2,000)",
+    discountType: "percent",
+    value: 20,
+    minOrder: 4999,
+    maxDiscount: 2000,
+    usageLimit: 0,
+    isActive: true,
+  },
+];

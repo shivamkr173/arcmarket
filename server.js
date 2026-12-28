@@ -13,6 +13,7 @@ dns.setServers(["8.8.8.8", "8.8.4.4"]);
 const Product = require("./models/Product");
 const { seedCatalogIfEmpty } = require("./scripts/seed");
 
+const productRoutes = require("./routes/products");
 const authRoutes = require("./routes/auth");
 const oauthRoutes = require("./routes/oauth");
 const accountRoutes = require("./routes/account");
@@ -47,7 +48,7 @@ app.use((req, res, next) => {
   next();
 });
 
-// Connect to MongoDB & seed initial catalog idempotently
+// Connect to MongoDB & seed initial catalog + coupons idempotently
 mongoose
   .connect(MONGODB_URI)
   .then(async () => {
@@ -83,21 +84,11 @@ app.use(
   })
 );
 
-// Public catalog endpoint
-app.get("/api/products", async (req, res) => {
-  try {
-    const products = await Product.find({ isActive: true }).sort({ page: 1, name: 1 });
-    res.json({ products });
-  } catch (err) {
-    console.error("Public products error:", err);
-    res.status(500).json({ error: "Could not load products." });
-  }
-});
-
 // OAuth routes (/auth/google, /auth/github, /api/oauth/status)
 app.use(oauthRoutes);
 
 // API routes
+app.use("/api/products", productRoutes);
 app.use("/api", authRoutes);
 app.use("/api", accountRoutes);
 app.use("/api", securityRoutes);
@@ -122,7 +113,13 @@ app.get("/admin.html", requireRolePage("admin"), (req, res) => {
   res.sendFile(path.join(__dirname, "public", "admin.html"));
 });
 
-// Shared authenticated account pages (all roles)
+// Shared authenticated account & order pages (all roles)
+app.get("/checkout.html", requireAuthPage, (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "checkout.html"));
+});
+app.get("/order.html", requireAuthPage, (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "order.html"));
+});
 app.get("/profile.html", requireAuthPage, (req, res) => {
   res.sendFile(path.join(__dirname, "public", "profile.html"));
 });

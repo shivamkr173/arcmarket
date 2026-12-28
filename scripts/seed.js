@@ -3,21 +3,42 @@ const dns = require("dns");
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const Product = require("../models/Product");
+const Coupon = require("../models/Coupon");
 const User = require("../models/User");
 const seedProducts = require("../data/seedProducts");
+const seedCoupons = require("../data/seedCoupons");
 
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 async function seedCatalogIfEmpty() {
-  const ops = seedProducts.map((p) => ({
-    updateOne: {
-      filter: { name: p.name },
-      update: { $setOnInsert: p },
-      upsert: true,
-    },
-  }));
-  const result = await Product.bulkWrite(ops);
-  return result.upsertedCount || 0;
+  let added = 0;
+  for (const p of seedProducts) {
+    const slug = Product.makeSlug(p.name);
+    const existing = await Product.findOne({ name: p.name });
+    if (!existing) {
+      await Product.create({ ...p, slug });
+      added++;
+    } else {
+      // Safely backfill rich e-commerce metadata without overwriting admin-edited price/stock
+      let dirty = false;
+      if (!existing.slug) { existing.slug = slug; dirty = true; }
+      if (!existing.brand || existing.brand === "ArcMarket") { existing.brand = p.brand; dirty = true; }
+      if (!existing.mrp || existing.mrp <= existing.price) { existing.mrp = Math.max(p.mrp || 0, existing.price); dirty = true; }
+      if (!existing.image) { existing.image = p.image; dirty = true; }
+      if (!existing.badge && p.badge) { existing.badge = p.badge; dirty = true; }
+      if (!existing.tags || existing.tags.length === 0) { existing.tags = p.tags; dirty = true; }
+      if (!existing.sizes || existing.sizes.length === 0) { existing.sizes = p.sizes; dirty = true; }
+      if (!existing.description) { existing.description = p.description; dirty = true; }
+      if (!existing.category || existing.category === "Luxury") { existing.category = p.category; dirty = true; }
+      if (dirty) await existing.save();
+    }
+  }
+
+  for (const c of seedCoupons) {
+    await Coupon.updateOne({ code: c.code }, { $setOnInsert: c }, { upsert: true });
+  }
+
+  return added;
 }
 
 async function upsertStaffUser({ email, password, fullName, role }) {
@@ -58,7 +79,7 @@ if (require.main === module) {
     }
     await mongoose.connect(process.env.MONGODB_URI);
     const added = await seedCatalogIfEmpty();
-    console.log(`✅ Product catalog synced (${added} new product(s) added)`);
+    console.log(`✅ Product catalog & coupons synced (${added} new product(s) added)`);
 
     const seededAdmin = await upsertStaffUser({
       email: process.env.ADMIN_EMAIL,
@@ -74,10 +95,10 @@ if (require.main === module) {
     });
 
     if (!seededAdmin) {
-      console.log("ℹ️  Skipped admin seed (set ADMIN_EMAIL and ADMIN_PASSWORD in .env to create/update)");
+      console.log("ℹ️  Skipped admin seed (set ADMIN_EMAIL and ADMIN_PASSWORD in .env)");
     }
     if (!seededEmployee) {
-      console.log("ℹ️  Skipped employee seed (set EMPLOYEE_EMAIL and EMPLOYEE_PASSWORD in .env to create/update)");
+      console.log("ℹ️  Skipped employee seed (set EMPLOYEE_EMAIL and EMPLOYEE_PASSWORD in .env)");
     }
     await mongoose.disconnect();
     process.exit(0);

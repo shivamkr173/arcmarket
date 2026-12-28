@@ -63,7 +63,7 @@
             </div>
             <div class="box3">
                 <img src="image/notification-bell.png" width="20" height="15" >
-                <a href="index.html"><span>Storefront</span></a>
+                <a href="notifications.html"><span>Notifications <strong id="nav-unread-count" style="color:#EDD9A3;"></strong></span></a>
             </div>
             <div class="box3">
                 <img src="image/credit-card (1).png" width="20" height="15" >
@@ -82,9 +82,11 @@
         </div>
         <div class="box1">
             <div class="bo1">
-                <div class="a">
+                <div class="a" style="overflow:hidden; position:relative;">
+                    <img id="profile-avatar-img" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover; border-radius:50%;">
                     <span class="b" id="profile-initials">--</span>
-                    <a href="#personal-edit-btn"><span class="c"><img src="image/camera.png" width="20"></span></a>
+                    <input type="file" id="avatar-file-input" accept="image/png,image/jpeg,image/webp" style="display:none;">
+                    <a href="#" id="avatar-upload-trigger" title="Upload profile photo"><span class="c"><img src="image/camera.png" width="20"></span></a>
                 </div>
                 <span class="d" id="profile-name-heading">Loading...</span><br>
                 <span class="e" id="profile-member-since">Loading...</span><br>
@@ -92,7 +94,11 @@
                     <span class="g" id="profile-tier-badge">Member</span>
                 </div>
                 <div class="h">
-                    <span class="i" id="profile-verified-badge">Status</span>
+                    <span class="i" id="profile-verified-badge">Unverified</span>
+                </div>
+                <div style="margin-top:8px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; position:relative; z-index:2;">
+                    <button type="button" id="verify-email-btn" style="font-size:11px; padding:4px 10px; border-radius:6px; background:rgba(237,217,163,0.12); color:#EDD9A3; border:1px solid rgba(237,217,163,0.35); cursor:pointer;">Verify Email (OTP)</button>
+                    <button type="button" id="verify-phone-btn" style="font-size:11px; padding:4px 10px; border-radius:6px; background:rgba(237,217,163,0.12); color:#EDD9A3; border:1px solid rgba(237,217,163,0.35); cursor:pointer;">Verify Phone (OTP)</button>
                 </div>
             </div>
         </div>
@@ -125,7 +131,7 @@
                     <label class="o"  >
                         DATE OF BIRTH
                     </label>
-                    <input class="p" type="text" id="dob" value="" disabled>
+                    <input class="p" type="text" id="dob" placeholder="YYYY-MM-DD" value="" disabled>
                     <label class="q">
                         GENDER
                     </label>
@@ -173,37 +179,37 @@
         <div class="box4">
             <div class="bo3">
                 <div class="a">
-                    <span class="b">Preferences</span>
+                    <span class="b">Notification Preferences</span>
                 </div>
                 <div class="e">
-                    <span class="g">Email Notifications</span><br>
-                    <span class="h">Receive order updates and delivery alerts</span>
+                    <span class="g">Order &amp; Delivery Updates</span><br>
+                    <span class="h">Receive order confirmations, dispatch and delivery alerts</span>
                     <label class="toggle">
-                    <input type="checkbox">
+                    <input type="checkbox" id="pref-orderUpdates">
                     <span class="slider"></span>
                     </label>
                 </div>
                 <div class="c">
-                    <span class="g">Email Notifications</span><br>
-                    <span class="h">Receive order updates and delivery alerts</span>
+                    <span class="g">SMS &amp; OTP Alerts</span><br>
+                    <span class="h">Receive one-time passwords and courier SMS updates</span>
                     <label class="toggle">
-                    <input type="checkbox">
+                    <input type="checkbox" id="pref-smsAlerts">
                     <span class="slider"></span>
                     </label>
                 </div>
                 <div class="d" >
-                    <span class="g">Email Notifications</span><br>
-                    <span class="h">Receive order updates and delivery alerts</span>
+                    <span class="g">Promotions &amp; Coupons</span><br>
+                    <span class="h">Get notified about exclusive drops, sales and promo codes</span>
                     <label class="toggle">
-                    <input type="checkbox">
+                    <input type="checkbox" id="pref-promoOffers">
                     <span class="slider"></span>
                     </label>
                 </div>
                 <div class="f" style="border-bottom: none;">
-                    <span class="g">Email Notifications</span><br>
-                    <span class="h">Receive order updates and delivery alerts</span>
+                    <span class="g">Security &amp; Login Alerts</span><br>
+                    <span class="h">Instant alert on new device sign-ins, password or 2FA changes</span>
                     <label class="toggle">
-                    <input type="checkbox">
+                    <input type="checkbox" id="pref-securityAlerts">
                     <span class="slider"></span>
                     </label>
                 </div>
@@ -216,16 +222,35 @@
                 <div class="c">
                     <span class="d">Deactivate Account</span> <br>
                     <span class="e">Temporarily disable your account</span>
-                    <button class="dz-btn">Deactivate</button>
+                    <button type="button" class="dz-btn" id="deactivate-account-btn">Deactivate</button>
                 </div>
                 <div class="c" style="top: 50px;">
                     <span class="d">Delete Account</span> <br>
                     <span class="e">Permanently delete your account and all data</span>
-                    <button class="dz-btn" style="top: -15px; left: 60%;">Delete</button>
+                    <button type="button" class="dz-btn" id="delete-account-btn" style="top: -15px; left: 60%;">Delete</button>
                 </div>
             </div>
         </div>
     </section>
+
+    <!-- OTP VERIFICATION MODAL -->
+    <div id="otp-modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:1200; align-items:center; justify-content:center; padding:16px;">
+        <div style="background:#151413; border:1px solid rgba(237,217,163,0.35); border-radius:12px; padding:24px; width:380px; max-width:100%; color:#fff; font-family:'Montserrat',sans-serif;">
+            <h4 id="otp-modal-title" style="margin:0 0 8px; color:#EDD9A3; font-family:'Playfair Display',Georgia,serif;">Verify OTP</h4>
+            <p id="otp-modal-desc" style="font-size:12px; color:#ccc; margin:0 0 12px;">Enter the 6-digit code.</p>
+            <div id="otp-demo-box" style="display:none; padding:10px; background:#232018; border:1px dashed #EDD9A3; border-radius:8px; text-align:center; margin-bottom:12px;">
+                <div style="font-size:10px; color:#aaa;">SANDBOX OTP</div>
+                <div id="otp-demo-code" style="font-size:24px; letter-spacing:6px; color:#EDD9A3; font-weight:700;">------</div>
+            </div>
+            <input type="text" id="otp-input" maxlength="6" placeholder="6-digit OTP" style="width:100%; padding:10px; text-align:center; font-size:16px; letter-spacing:4px; background:#1e1e1e; border:1px solid rgba(237,217,163,0.3); border-radius:6px; color:#fff; margin-bottom:10px;">
+            <div id="otp-error" style="color:#ff8e8d; font-size:12px; margin-bottom:10px; display:none;"></div>
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button type="button" id="otp-cancel-btn" style="padding:8px 14px; background:transparent; border:1px solid rgba(237,217,163,0.3); color:#EDD9A3; border-radius:6px; cursor:pointer;">Cancel</button>
+                <button type="button" id="otp-verify-btn" style="padding:8px 16px; background:#EDD9A3; border:none; color:#0d0d0d; font-weight:700; border-radius:6px; cursor:pointer;">Verify</button>
+            </div>
+        </div>
+    </div>
+
     <script src="utils.js"></script>
     <script src="account.js"></script>
 </body>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <title>Notifications — ArcMarket</title>
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <section class="navbar">
+    <div class="logo">
+      <a href="index.html"><img src="logo.svg" alt="ArcMarket" style="height: 58px;"></a>
+    </div>
+    <div class="l1">MY ACCOUNT</div>
+    <div class="box">
+      <div class="ci"><span id="nav-initials">--</span></div>
+      <div class="box1">
+        <span style="font-size: 13px; font-weight:600;" id="nav-name">Loading...</span>
+        <span id="nav-email"></span>
+      </div>
+    </div>
+    <div class="box2">
+      <span>MAIN</span>
+      <a id="sidebar-overview-link" href="dashboard.html" class="box3"><img src="image/menu.png" alt=""><span>Overview</span></a>
+      <a href="dashboard.html#orders-section" class="box3"><img src="image/shopping-bag (2).png" alt=""><span>My Orders</span></a>
+      <a href="dashboard.html#wishlist-section" class="box3"><img src="image/heart (2).png" alt=""><span>Wishlist</span></a>
+      <a href="notifications.html" class="box3" style="background:rgba(237,217,163,0.12); color:#EDD9A3;"><img src="image/notification-bell.png" alt=""><span>Notifications <strong id="nav-unread-count"></strong></span></a>
+    </div>
+    <div class="box4">
+      <span>ACCOUNT</span>
+      <a href="profile.html" class="box3"><img src="image/user (2).png" alt=""><span>Profile</span></a>
+      <a href="security.html" class="box3"><img src="image/security.png" alt=""><span>Security</span></a>
+      <a href="shop.html" class="box3"><img src="image/search (1).png" alt=""><span>Shop Catalog</span></a>
+    </div>
+    <div class="sig" id="signout-btn"><img src="image/logout.png" width="16" height="16" alt=""><span>Sign Out</span></div>
+  </section>
+
+  <section class="main">
+    <header class="dash-topbar">
+      <div>
+        <h1 class="dash-title">Notifications</h1>
+        <p class="dash-sub">Order updates, OTP verifications, security alerts &amp; account events</p>
+      </div>
+      <div class="dash-actions">
+        <button class="dash-btn-gold" id="mark-all-read-btn">Mark All Read</button>
+      </div>
+    </header>
+
+    <div class="dash-card">
+      <div id="notif-list"><div class="dash-empty">Loading notifications...</div></div>
+    </div>
+  </section>
+
+  <script src="utils.js"></script>
+  <script src="account.js"></script>
+  <script src="notifications.js"></script>
+</body>
+</html>

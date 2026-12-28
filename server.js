@@ -14,6 +14,7 @@ const Product = require("./models/Product");
 const { seedCatalogIfEmpty } = require("./scripts/seed");
 
 const productRoutes = require("./routes/products");
+const paymentRoutes = require("./routes/payments");
 const authRoutes = require("./routes/auth");
 const oauthRoutes = require("./routes/oauth");
 const accountRoutes = require("./routes/account");
@@ -89,6 +90,7 @@ app.use(oauthRoutes);
 
 // API routes
 app.use("/api/products", productRoutes);
+app.use("/api/payments", paymentRoutes);
 app.use("/api", authRoutes);
 app.use("/api", accountRoutes);
 app.use("/api", securityRoutes);

@@ -327,7 +327,9 @@ router.post("/orders", async (req, res) => {
       pincode: String(shippingAddress.pincode).trim().slice(0, 15),
     };
 
-    const paymentStatus = method === "COD" ? "Pending" : "Paid";
+    const method = "COD";
+    const paymentStatus = "Pending";
+    const paymentProvider = "cod";
 
     const order = await Order.create({
       user: req.session.userId,
@@ -340,12 +342,13 @@ router.post("/orders", async (req, res) => {
       total,
       paymentMethod: method,
       paymentStatus,
+      paymentProvider,
       shippingAddress: cleanAddress,
       status: "Processing",
       statusHistory: [
         {
           status: "Processing",
-          note: `Order placed (${method}${appliedCoupon ? ` · Coupon ${appliedCoupon.code}` : ""})`,
+          note: `Order placed (Cash on Delivery${appliedCoupon ? ` · Coupon ${appliedCoupon.code}` : ""})`,
           updatedBy: req.session.userId,
         },
       ],

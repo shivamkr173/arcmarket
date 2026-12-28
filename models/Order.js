@@ -53,6 +53,25 @@ const orderSchema = new mongoose.Schema(
       enum: PAYMENT_STATUSES,
       default: "Pending",
     },
+    paymentProvider: {
+      type: String,
+      default: "cod", // "cod" | "razorpay" | "demo_gateway"
+    },
+    paymentId: {
+      type: String,
+      default: "",
+    },
+    razorpayOrderId: {
+      type: String,
+      default: "",
+    },
+    // Masked non-sensitive payment display metadata ONLY (never store full card numbers or CVV)
+    paymentMeta: {
+      upiId: { type: String, default: "" },
+      cardBrand: { type: String, default: "" },
+      cardLast4: { type: String, default: "" },
+      bankName: { type: String, default: "" },
+    },
     trackingId: {
       type: String,
       default: "",

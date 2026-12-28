@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <title>Shop Collection — ArcMarket</title>
+  <link rel="stylesheet" href="css/shop.css">
+</head>
+<body>
+  <header class="arc-nav">
+    <div class="arc-nav-left">
+      <a href="index.html" class="arc-nav-brand"><img src="logo.svg" alt="ArcMarket"></a>
+      <nav class="arc-nav-links">
+        <a href="index.html">Home</a>
+        <a href="shop.html" class="active">Shop All</a>
+        <a href="new.html">New In</a>
+        <a href="shop.html?tag=sale">Sale</a>
+        <a href="shop.html?tag=luxury">Luxury</a>
+      </nav>
+    </div>
+    <div class="arc-nav-promo">FREE EXPRESS DELIVERY OVER ₹1,499</div>
+    <div class="arc-nav-right">
+      <a href="checkout.html" class="arc-icon-btn" title="Shopping Bag">
+        <img src="image/shopping-bag.png" alt="Bag">
+        <span id="nav-cart-count" class="arc-badge">0</span>
+      </a>
+      <a href="dashboard.html#wishlist-list" class="arc-icon-btn" title="Wishlist">
+        <img src="image/heart.png" alt="Wishlist">
+      </a>
+      <a href="log.html" id="nav-user-link" class="arc-icon-btn" title="Account">
+        <img src="image/user.png" alt="Account">
+      </a>
+    </div>
+  </header>
+
+  <main class="container-arc">
+    <div class="arc-breadcrumb"><a href="index.html">Home</a> / <span id="breadcrumb-current">Shop All</span></div>
+
+    <div class="shop-header">
+      <div>
+        <h1 class="shop-title" id="shop-heading">Curated Collection</h1>
+        <p class="shop-subtitle" id="shop-subtitle">Live catalog powered by MongoDB — verified pricing &amp; real-time stock</p>
+      </div>
+      <div id="shop-count" style="font-size:13px; color:var(--gold);">Loading products...</div>
+    </div>
+
+    <div class="chip-row" id="category-chips">
+      <button class="chip active" data-category="all">All</button>
+      <button class="chip" data-category="Men">Men</button>
+      <button class="chip" data-category="Women">Women</button>
+      <button class="chip" data-category="Kids">Kids</button>
+      <button class="chip" data-category="Home">Home</button>
+      <button class="chip" data-category="Electronics">Electronics</button>
+      <button class="chip" data-category="Beauty">Beauty</button>
+      <button class="chip" data-category="Sports">Sports</button>
+      <button class="chip" data-category="Accessories">Accessories</button>
+    </div>
+
+    <div class="chip-row" id="tag-chips">
+      <button class="chip active" data-tag="all">All Collections</button>
+      <button class="chip" data-tag="trending">Trending</button>
+      <button class="chip" data-tag="new">New Arrivals</button>
+      <button class="chip" data-tag="under999">Under ₹999</button>
+      <button class="chip" data-tag="sustainable">Sustainable</button>
+      <button class="chip" data-tag="luxury">Luxury</button>
+      <button class="chip" data-tag="sale">On Sale</button>
+      <button class="chip" data-tag="designer">Designer</button>
+    </div>
+
+    <div class="filter-toolbar">
+      <input type="text" class="arc-input" id="filter-q" placeholder="Search brand, product, category..." style="flex:1; min-width:200px;">
+      <input type="number" class="arc-input" id="filter-min" placeholder="Min ₹" min="0" style="width:105px;">
+      <input type="number" class="arc-input" id="filter-max" placeholder="Max ₹" min="0" style="width:105px;">
+      <select class="arc-select" id="filter-sort">
+        <option value="featured">Sort: Featured</option>
+        <option value="newest">Newest First</option>
+        <option value="price_asc">Price: Low to High</option>
+        <option value="price_desc">Price: High to Low</option>
+        <option value="rating">Top Rated</option>
+      </select>
+      <label style="font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; cursor:pointer;">
+        <input type="checkbox" id="filter-stock"> In stock only
+      </label>
+      <button class="btn-arc-gold" id="filter-apply">Apply</button>
+      <button class="btn-arc-outline" id="filter-reset">Reset</button>
+    </div>
+
+    <div class="arc-grid" id="shop-grid">
+      <div class="arc-empty">Loading collection...</div>
+    </div>
+  </main>
+
+  <script src="utils.js"></script>
+  <script src="shop.js"></script>
+</body>
+</html>

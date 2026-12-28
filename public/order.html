@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <title>Order Details &amp; Invoice — ArcMarket</title>
+  <link rel="stylesheet" href="css/shop.css">
+</head>
+<body>
+  <header class="arc-nav">
+    <div class="arc-nav-left">
+      <a href="index.html" class="arc-nav-brand"><img src="logo.svg" alt="ArcMarket"></a>
+      <nav class="arc-nav-links">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop All</a>
+        <a href="dashboard.html" id="nav-account-link">My Account</a>
+      </nav>
+    </div>
+    <div class="arc-nav-promo">ORDER CONFIRMATION &amp; TAX INVOICE</div>
+    <div class="arc-nav-right no-print">
+      <button class="btn-arc-outline" onclick="window.print()">Print Invoice</button>
+    </div>
+  </header>
+
+  <main class="container-arc" style="max-width:920px;">
+    <div id="order-success-banner" class="arc-panel no-print" style="display:none; margin-top:0; border-color:var(--success); background:rgba(82,196,109,0.08);">
+      <strong style="color:var(--success); font-size:16px;">🎉 Order Confirmed!</strong>
+      <div style="font-size:13px; color:var(--text); margin-top:4px;">Thank you for shopping with ArcMarket. Your order details and invoice are ready below.</div>
+    </div>
+
+    <div id="order-root">
+      <div class="arc-empty">Loading order details...</div>
+    </div>
+  </main>
+
+  <script src="utils.js"></script>
+  <script src="order.js"></script>
+</body>
+</html>

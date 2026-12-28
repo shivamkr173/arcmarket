@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <title>Checkout — ArcMarket</title>
+  <link rel="stylesheet" href="css/shop.css">
+</head>
+<body>
+  <header class="arc-nav">
+    <div class="arc-nav-left">
+      <a href="index.html" class="arc-nav-brand"><img src="logo.svg" alt="ArcMarket"></a>
+      <nav class="arc-nav-links">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop All</a>
+        <a href="dashboard.html">My Account</a>
+      </nav>
+    </div>
+    <div class="arc-nav-promo">100% SECURE CHECKOUT · FREE SHIPPING OVER ₹1,499</div>
+    <div class="arc-nav-right">
+      <a href="dashboard.html" id="nav-user-link" class="arc-icon-btn" title="Account">
+        <img src="image/user.png" alt="Account">
+      </a>
+    </div>
+  </header>
+
+  <main class="container-arc">
+    <div class="arc-breadcrumb"><a href="index.html">Home</a> / <a href="shop.html">Shop</a> / <span>Checkout</span></div>
+    <h1 class="shop-title" style="margin-bottom:20px;">Your Bag &amp; Checkout</h1>
+
+    <div id="checkout-empty" class="arc-empty" style="display:none;">
+      Your shopping bag is empty. <br><br>
+      <a href="shop.html" class="btn-arc-gold">Explore Collection</a>
+    </div>
+
+    <div class="checkout-grid" id="checkout-content" style="display:none;">
+      <!-- LEFT: Items, Address, Payment -->
+      <div>
+        <div class="arc-panel" style="margin-top:0;">
+          <h3>1. Shopping Bag</h3>
+          <div id="shipping-banner" style="font-size:12px; color:var(--gold); margin-bottom:10px;"></div>
+          <div id="chk-items-list"></div>
+        </div>
+
+        <div class="arc-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0;">2. Delivery Address</h3>
+            <button type="button" class="btn-arc-outline" id="toggle-new-addr">+ Add New Address</button>
+          </div>
+          <div id="chk-addr-list" style="margin-top:14px;"></div>
+
+          <div id="chk-new-addr-form" style="display:none; margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+              <input type="text" class="arc-input" id="na-name" placeholder="Full Name">
+              <input type="text" class="arc-input" id="na-phone" placeholder="Phone Number">
+            </div>
+            <input type="text" class="arc-input" id="na-line1" placeholder="House / Street / Area" style="width:100%; margin-bottom:10px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+              <input type="text" class="arc-input" id="na-city" placeholder="City">
+              <input type="text" class="arc-input" id="na-state" placeholder="State">
+              <input type="text" class="arc-input" id="na-pincode" placeholder="Pincode">
+            </div>
+          </div>
+        </div>
+
+        <div class="arc-panel">
+          <h3>3. Payment Method</h3>
+          <label class="addr-card selected" data-pay="COD">
+            <input type="radio" name="pay-method" value="COD" checked>
+            <div><strong>Cash on Delivery (COD)</strong><div style="font-size:12px; color:var(--muted);">Pay when your order arrives at your doorstep</div></div>
+          </label>
+          <label class="addr-card" data-pay="UPI">
+            <input type="radio" name="pay-method" value="UPI">
+            <div><strong>UPI (Instant Demo)</strong><div style="font-size:12px; color:var(--muted);">Google Pay, PhonePe, Paytm — simulated instant confirmation</div></div>
+          </label>
+          <label class="addr-card" data-pay="CARD">
+            <input type="radio" name="pay-method" value="CARD">
+            <div><strong>Credit / Debit Card (Demo)</strong><div style="font-size:12px; color:var(--muted);">Visa / Mastercard / RuPay — no real charge</div></div>
+          </label>
+        </div>
+      </div>
+
+      <!-- RIGHT: Coupon, Points & Order Summary -->
+      <aside class="arc-panel" style="margin-top:0; position:sticky; top:90px;">
+        <h3>Order Summary</h3>
+
+        <div style="margin-bottom:16px;">
+          <label style="font-size:11px; color:var(--gold); letter-spacing:1px; display:block; margin-bottom:6px;">PROMO COUPON</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" class="arc-input" id="coupon-input" placeholder="e.g. ARC10" style="flex:1; text-transform:uppercase;">
+            <button type="button" class="btn-arc-outline" id="apply-coupon-btn">Apply</button>
+          </div>
+          <div id="coupon-msg" style="font-size:12px; margin-top:6px;"></div>
+          <div id="available-coupons" style="margin-top:8px;"></div>
+        </div>
+
+        <label style="display:flex; align-items:center; gap:8px; font-size:12px; margin-bottom:16px; cursor:pointer; padding:10px; background:var(--surface-2); border:1px solid var(--border); border-radius:8px;">
+          <input type="checkbox" id="redeem-points-toggle">
+          <span>Redeem Arc Points (<strong id="avail-pts" style="color:var(--gold);">0</strong> pts available — up to 20% off)</span>
+        </label>
+
+        <div class="chk-summary-row"><span>Subtotal</span><span id="sum-subtotal">₹0</span></div>
+        <div class="chk-summary-row"><span>Shipping</span><span id="sum-shipping">₹0</span></div>
+        <div class="chk-summary-row" id="sum-discount-row" style="display:none; color:var(--success);">
+          <span>Coupon Discount (<span id="sum-coupon-code"></span>)</span><span id="sum-discount">-₹0</span>
+        </div>
+        <div class="chk-summary-row" id="sum-points-row" style="display:none; color:var(--success);">
+          <span>Arc Points Redeemed</span><span id="sum-points">-₹0</span>
+        </div>
+        <div class="chk-summary-row chk-summary-total">
+          <span>Grand Total</span><span id="sum-total">₹0</span>
+        </div>
+        <div style="font-size:11px; color:var(--muted); margin-bottom:14px;">You'll earn approx. <strong id="sum-earn" style="color:var(--gold);">0</strong> Arc Points on this order.</div>
+
+        <div id="checkout-error" style="color:var(--danger); font-size:12px; margin-bottom:10px; display:none;"></div>
+        <button class="btn-arc-gold" id="place-order-btn" style="width:100%; padding:13px;">Place Order</button>
+      </aside>
+    </div>
+  </main>
+
+  <script src="utils.js"></script>
+  <script src="checkout.js"></script>
+</body>
+</html>

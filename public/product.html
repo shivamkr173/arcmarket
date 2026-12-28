@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <title>Product Details — ArcMarket</title>
+  <link rel="stylesheet" href="css/shop.css">
+</head>
+<body>
+  <header class="arc-nav">
+    <div class="arc-nav-left">
+      <a href="index.html" class="arc-nav-brand"><img src="logo.svg" alt="ArcMarket"></a>
+      <nav class="arc-nav-links">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop All</a>
+        <a href="new.html">New In</a>
+        <a href="shop.html?tag=sale">Sale</a>
+      </nav>
+    </div>
+    <div class="arc-nav-promo">FREE EXPRESS DELIVERY OVER ₹1,499</div>
+    <div class="arc-nav-right">
+      <a href="checkout.html" class="arc-icon-btn" title="Shopping Bag">
+        <img src="image/shopping-bag.png" alt="Bag">
+        <span id="nav-cart-count" class="arc-badge">0</span>
+      </a>
+      <a href="dashboard.html#wishlist-list" class="arc-icon-btn" title="Wishlist">
+        <img src="image/heart.png" alt="Wishlist">
+      </a>
+      <a href="log.html" id="nav-user-link" class="arc-icon-btn" title="Account">
+        <img src="image/user.png" alt="Account">
+      </a>
+    </div>
+  </header>
+
+  <main class="container-arc">
+    <div class="arc-breadcrumb">
+      <a href="index.html">Home</a> / <a href="shop.html">Shop</a> / <span id="pdp-breadcrumb">Product</span>
+    </div>
+
+    <div id="pdp-root">
+      <div class="arc-empty">Loading product details...</div>
+    </div>
+
+    <section class="arc-panel" id="reviews-section" style="display:none;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <h3 style="margin:0;">Customer Reviews (<span id="rev-count">0</span>)</h3>
+        <div id="rev-summary" style="color:var(--gold); font-size:14px;"></div>
+      </div>
+
+      <form id="review-form" style="margin:18px 0; padding:16px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px;">
+        <div style="font-size:12px; color:var(--gold); margin-bottom:10px; font-weight:600;">WRITE A REVIEW</div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <select class="arc-select" id="rev-rating">
+            <option value="5">★★★★★ — Excellent (5)</option>
+            <option value="4">★★★★☆ — Very Good (4)</option>
+            <option value="3">★★★☆☆ — Good (3)</option>
+            <option value="2">★★☆☆☆ — Fair (2)</option>
+            <option value="1">★☆☆☆☆ — Poor (1)</option>
+          </select>
+          <input type="text" class="arc-input" id="rev-title" placeholder="Headline (optional)" style="flex:1; min-width:180px;">
+        </div>
+        <textarea class="arc-textarea" id="rev-comment" rows="3" placeholder="Share your experience with quality, fit, and delivery..." style="width:100%; margin-bottom:10px;" required></textarea>
+        <div id="rev-error" style="color:var(--danger); font-size:12px; margin-bottom:8px; display:none;"></div>
+        <button type="submit" class="btn-arc-gold">Submit Review</button>
+      </form>
+
+      <div id="reviews-list"></div>
+    </section>
+
+    <section id="related-section" style="margin-top:34px; display:none;">
+      <h2 style="font-family:'Playfair Display',Georgia,serif; color:var(--gold); margin-bottom:16px;">You May Also Like</h2>
+      <div class="arc-grid" id="related-grid"></div>
+    </section>
+  </main>
+
+  <script src="utils.js"></script>
+  <script src="product.js"></script>
+</body>
+</html>

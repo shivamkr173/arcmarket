@@ -58,6 +58,10 @@ document.addEventListener("DOMContentLoaded", async function () {
             <div style="font-size:18px; font-weight:700; color:${statusColor};">${escapeHtml(order.status)}</div>
             <div style="font-size:12px; color:var(--muted); margin-top:4px;">
               Payment: <strong>${escapeHtml(order.paymentMethod || "COD")}</strong> · ${escapeHtml(order.paymentStatus || "Pending")}
+              ${order.paymentMeta?.cardLast4 ? `<br>${escapeHtml(order.paymentMeta.cardBrand || "Card")} •••• ${escapeHtml(order.paymentMeta.cardLast4)}` : ""}
+              ${order.paymentMeta?.bankName ? `<br>Bank: ${escapeHtml(order.paymentMeta.bankName)}` : ""}
+              ${order.paymentMeta?.upiId && !order.paymentMeta?.bankName ? `<br>UPI: ${escapeHtml(order.paymentMeta.upiId)}` : ""}
+              ${order.paymentId ? `<br>Txn ID: <strong style="color:var(--gold);">${escapeHtml(order.paymentId)}</strong>` : ""}
             </div>
           </div>
         </div>

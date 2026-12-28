@@ -286,10 +286,10 @@ document.addEventListener("DOMContentLoaded", async function () {
         ).join("");
         return `
           <tr>
-            <td><strong>#${escapeHtml(o._id.slice(-6).toUpperCase())}</strong><br><small style="color:var(--text-muted)">${formatDate(o.createdAt)}</small></td>
+            <td><a href="order.html?id=${escapeHtml(o._id)}" style="color:var(--gold); text-decoration:underline;"><strong>${escapeHtml(o.orderNumber || "#" + o._id.slice(-6).toUpperCase())}</strong></a><br><small style="color:var(--text-muted)">${formatDate(o.createdAt)}</small></td>
             <td>${escapeHtml(o.user?.firstName || "Customer")} ${escapeHtml(o.user?.lastName || "")}<br><small style="color:var(--text-muted)">${escapeHtml(o.user?.email || "")}</small></td>
             <td>${itemsText}</td>
-            <td>${formatPrice(o.total)}</td>
+            <td>${formatPrice(o.total)}<br><small style="color:var(--text-muted)">${escapeHtml(o.paymentMethod || "COD")} · ${escapeHtml(o.paymentStatus || "Pending")}${o.paymentId ? `<br>${escapeHtml(o.paymentId)}` : ""}</small></td>
             <td><span class="status-badge ${statusClass(o.status)}">${escapeHtml(o.status)}</span></td>
             <td>
               <div style="display:flex; gap:6px;">

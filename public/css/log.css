@@ -109,13 +109,25 @@
     .login .pa{
         margin-top: 20px;
         font-family: 'Times New Roman', Times, serif;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
     }
     .login .forn-control{
         border: none;
     }
+    .login .pa a{
+        white-space: nowrap;
+        text-decoration: none;
+    }
     .login .pa span{
-        margin-left: 350px;
+        margin-left: 0;
         color: black;
+        font-size: 13px;
+    }
+    .login .pa a:hover span{
+        text-decoration: underline;
     }
     .login .b4{
         margin-top: -10px;

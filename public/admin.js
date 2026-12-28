@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   let allUsers = [];
   let allProducts = [];
   let allOrders = [];
+  let allAuditLogs = [];
 
   function showToast(msg) {
     const old = document.querySelector(".panel-toast");
@@ -67,13 +68,15 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   async function loadAll() {
     try {
-      const [ovRes, usersRes, prodRes, ordRes, coupRes, revRes] = await Promise.all([
+      const [ovRes, usersRes, prodRes, ordRes, coupRes, revRes, notifRes, auditRes] = await Promise.all([
         fetch("/api/admin/overview"),
         fetch("/api/admin/users"),
         fetch("/api/admin/products"),
         fetch("/api/admin/orders"),
         fetch("/api/admin/coupons"),
         fetch("/api/admin/reviews"),
+        fetch("/api/admin/notifications"),
+        fetch("/api/admin/audit"),
       ]);
 
       if (ovRes.ok) {
@@ -123,6 +126,14 @@ document.addEventListener("DOMContentLoaded", async function () {
       if (revRes.ok) {
         renderReviews((await revRes.json()).reviews || []);
       }
+      if (notifRes.ok) {
+        const nd = await notifRes.json();
+        renderAdminNotifications(nd.notifications || [], nd.unreadCount || 0);
+      }
+      if (auditRes.ok) {
+        allAuditLogs = (await auditRes.json()).logs || [];
+        renderAuditLogs();
+      }
     } catch (err) {
       console.error("Admin load error:", err);
       showToast("Failed to load admin data");
@@ -164,6 +175,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                   <option value="employee" ${u.role === "employee" ? "selected" : ""}>employee</option>
                   <option value="admin" ${u.role === "admin" ? "selected" : ""}>admin</option>
                 </select>
+                <button class="btn-outline-gold adm-view-user" data-id="${escapeHtml(u._id)}">Details</button>
                 ${
                   isSelf
                     ? ""
@@ -176,6 +188,10 @@ document.addEventListener("DOMContentLoaded", async function () {
         `;
       })
       .join("");
+
+    body.querySelectorAll(".adm-view-user").forEach((btn) => {
+      btn.addEventListener("click", () => openUserDetails(btn.dataset.id));
+    });
 
     body.querySelectorAll(".adm-save-role").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -548,6 +564,139 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
   }
 
+  // Admin Notifications / Alerts
+  function renderAdminNotifications(list, unreadCount) {
+    const badge = document.getElementById("adm-notif-badge");
+    if (badge) badge.textContent = unreadCount > 0 ? `(${unreadCount})` : "";
+    const el = document.getElementById("adm-notifications-list");
+    if (!el) return;
+    if (!list.length) {
+      el.innerHTML = '<div class="empty-state">No alerts yet.</div>';
+      return;
+    }
+    el.innerHTML = list
+      .map(
+        (n) => `
+          <div style="display:flex; justify-content:space-between; gap:12px; padding:12px; border-bottom:1px solid rgba(255,255,255,0.06); ${n.isRead ? "opacity:0.7;" : "border-left:3px solid var(--gold); background:rgba(237,217,163,0.04);"}">
+            <div>
+              <div style="font-weight:600; color:${n.isRead ? "var(--text)" : "var(--gold)"}; font-size:13px;">
+                ${escapeHtml(n.title)}
+                <span class="status-badge badge-role-employee" style="margin-left:6px;">${escapeHtml(n.category || "system")}</span>
+              </div>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${escapeHtml(n.message)}</div>
+              <div style="font-size:11px; color:rgba(255,255,255,0.4); margin-top:2px;">${formatDate(n.createdAt, true)}</div>
+            </div>
+            ${n.link ? `<a href="${escapeHtml(n.link)}" class="btn-outline-gold" style="align-self:center; padding:5px 10px; font-size:11px;">Open</a>` : ""}
+          </div>
+        `
+      )
+      .join("");
+  }
+
+  document.getElementById("adm-read-all-btn")?.addEventListener("click", async () => {
+    await fetch("/api/admin/notifications/read-all", { method: "POST" });
+    showToast("All alerts marked read");
+    await loadAll();
+  });
+
+  // Platform Audit Logs
+  function renderAuditLogs() {
+    const body = document.getElementById("adm-audit-body");
+    if (!body) return;
+    const q = (document.getElementById("adm-audit-search")?.value || "").trim().toLowerCase();
+    const act = document.getElementById("adm-audit-action")?.value || "";
+    const filtered = allAuditLogs.filter((l) => {
+      if (act && l.action !== act) return false;
+      if (!q) return true;
+      return `${l.actorName} ${l.actorEmail} ${l.action} ${l.details}`.toLowerCase().includes(q);
+    });
+    if (!filtered.length) {
+      body.innerHTML = '<tr><td colspan="5" class="empty-state">No audit logs matched.</td></tr>';
+      return;
+    }
+    body.innerHTML = filtered
+      .map(
+        (l) => `
+          <tr>
+            <td style="white-space:nowrap; font-size:11px; color:var(--text-muted);">${formatDate(l.createdAt, true)}</td>
+            <td>${escapeHtml(l.actorName)}<br><small style="color:var(--text-muted)">${escapeHtml(l.actorEmail || "")}</small></td>
+            <td><span class="status-badge badge-role-${escapeHtml(l.actorRole || "customer")}">${escapeHtml(l.actorRole || "customer")}</span></td>
+            <td><strong style="color:var(--gold); font-size:12px;">${escapeHtml(l.action)}</strong></td>
+            <td style="font-size:12px;">${escapeHtml(l.details || "")}</td>
+          </tr>
+        `
+      )
+      .join("");
+  }
+
+  // Full User Details Modal
+  const detailOverlay = document.getElementById("user-detail-overlay");
+  document.getElementById("user-detail-close")?.addEventListener("click", () => detailOverlay.classList.remove("show"));
+  detailOverlay?.addEventListener("click", (e) => { if (e.target === detailOverlay) detailOverlay.classList.remove("show"); });
+
+  async function openUserDetails(userId) {
+    const content = document.getElementById("user-detail-content");
+    content.innerHTML = "Loading full user details...";
+    detailOverlay.classList.add("show");
+
+    const res = await fetch(`/api/admin/users/${userId}/details`);
+    if (!res.ok) {
+      content.innerHTML = '<div style="color:#ff8e8d;">Could not load user details.</div>';
+      return;
+    }
+    const { user: u, orders } = await res.json();
+    const avatarHtml = u.avatarUrl
+      ? `<img src="${escapeHtml(u.avatarUrl)}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:1px solid var(--gold);">`
+      : `<div class="panel-avatar" style="width:56px;height:56px;font-size:18px;">${escapeHtml(((u.firstName?.[0] || "") + (u.lastName?.[0] || "")).toUpperCase())}</div>`;
+
+    const tfa = u.twoFactor || {};
+    const prefs = u.notifications || {};
+    content.innerHTML = `
+      <div style="display:flex; gap:14px; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--gold-border); margin-bottom:12px;">
+        ${avatarHtml}
+        <div>
+          <div style="font-size:17px; font-weight:700; color:var(--gold);">${escapeHtml(u.firstName)} ${escapeHtml(u.lastName || "")}</div>
+          <div>${escapeHtml(u.email)} · <span class="status-badge badge-role-${escapeHtml(u.role)}">${escapeHtml(u.role)}</span></div>
+          <div style="font-size:11px; color:var(--text-muted);">Joined ${formatDate(u.createdAt, true)} · Provider: ${escapeHtml(u.authProvider || "local")} · Arc Points: ${Number(u.arcPoints || 0)}</div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;">
+        <div style="background:#1b1a1a; padding:10px; border-radius:8px; border:1px solid var(--gold-border);">
+          <strong style="color:var(--gold); font-size:11px;">PROFILE &amp; LOCATION</strong><br>
+          Phone: ${escapeHtml(u.phone || "—")}<br>
+          DOB: ${escapeHtml(u.dob || "—")}<br>
+          Gender: ${escapeHtml(u.gender || "—")}<br>
+          Location: ${escapeHtml([u.city, u.state, u.pincode, u.country].filter(Boolean).join(", ") || "—")}
+        </div>
+        <div style="background:#1b1a1a; padding:10px; border-radius:8px; border:1px solid var(--gold-border);">
+          <strong style="color:var(--gold); font-size:11px;">SECURITY &amp; PREFS</strong><br>
+          Email Verified: <strong>${u.emailVerified ? "✓ Yes" : "No"}</strong><br>
+          Phone Verified: <strong>${u.phoneVerified ? "✓ Yes" : "No"}</strong><br>
+          2FA: Auth=${tfa.authenticatorEnabled ? "ON" : "OFF"}, SMS=${tfa.smsEnabled ? "ON" : "OFF"}, Email=${tfa.emailEnabled ? "ON" : "OFF"}<br>
+          Alerts: Ord=${prefs.orderUpdates !== false ? "ON" : "OFF"}, SMS=${prefs.smsAlerts !== false ? "ON" : "OFF"}, Promo=${prefs.promoOffers !== false ? "ON" : "OFF"}, Sec=${prefs.securityAlerts !== false ? "ON" : "OFF"}
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <strong style="color:var(--gold); font-size:11px;">RECENT ORDERS (${orders.length})</strong>
+        ${orders.length ? orders.slice(0, 5).map((o) => `<div><a href="order.html?id=${escapeHtml(o._id)}" style="color:var(--gold); text-decoration:underline;">${escapeHtml(o.orderNumber || o._id.slice(-6))}</a> — ${formatPrice(o.total)} · ${escapeHtml(o.status)} (${escapeHtml(o.paymentMethod || "COD")})</div>`).join("") : '<div style="color:var(--text-muted);">No orders yet.</div>'}
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <strong style="color:var(--gold); font-size:11px;">SAVED ADDRESSES (${(u.addresses || []).length})</strong>
+        ${(u.addresses || []).length ? u.addresses.map((a) => `<div style="color:var(--text-muted);">• ${escapeHtml(a.fullName)} (${escapeHtml(a.label)}) — ${escapeHtml(a.line1)}, ${escapeHtml(a.city)}, ${escapeHtml(a.state)} ${escapeHtml(a.pincode)}</div>`).join("") : '<div style="color:var(--text-muted);">None saved.</div>'}
+      </div>
+
+      <div>
+        <strong style="color:var(--gold); font-size:11px;">RECENT ACTIVITY LOG</strong>
+        ${(u.activityLog || []).slice(0, 8).map((a) => `<div style="font-size:11px; color:var(--text-muted);">• <strong style="color:var(--text);">${escapeHtml(a.type)}</strong> — ${escapeHtml(a.meta)} (${formatDate(a.at, true)})</div>`).join("") || '<div style="color:var(--text-muted);">No activity yet.</div>'}
+      </div>
+    `;
+  }
+
+  document.getElementById("adm-audit-search")?.addEventListener("input", renderAuditLogs);
+  document.getElementById("adm-audit-action")?.addEventListener("change", renderAuditLogs);
   document.getElementById("adm-user-search").addEventListener("input", renderUsers);
   document.getElementById("adm-user-role-filter").addEventListener("change", renderUsers);
   document.getElementById("adm-product-search").addEventListener("input", renderProducts);

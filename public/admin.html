@@ -45,6 +45,12 @@
       <button class="panel-nav-item" data-section="reviews">
         <img src="image/star (1).png" alt=""> <span>Reviews</span>
       </button>
+      <button class="panel-nav-item" data-section="notifications">
+        <img src="image/notification-bell.png" alt=""> <span>Alerts <strong id="adm-notif-badge" style="color:var(--gold);"></strong></span>
+      </button>
+      <button class="panel-nav-item" data-section="audit">
+        <img src="image/security.png" alt=""> <span>Audit Logs</span>
+      </button>
     </div>
 
     <div class="panel-nav-group">
@@ -282,7 +288,68 @@
         </div>
       </div>
     </section>
+
+    <!-- ADMIN NOTIFICATIONS / ALERTS -->
+    <section class="panel-section" id="section-notifications">
+      <div class="panel-card">
+        <div class="panel-card-header">
+          <h2 class="panel-card-title">Platform Alerts &amp; Notifications</h2>
+          <button class="btn-gold" id="adm-read-all-btn">Mark All Read</button>
+        </div>
+        <div id="adm-notifications-list" class="empty-state">Loading...</div>
+      </div>
+    </section>
+
+    <!-- PLATFORM AUDIT LOGS -->
+    <section class="panel-section" id="section-audit">
+      <div class="panel-card">
+        <div class="panel-card-header">
+          <h2 class="panel-card-title">Security &amp; Activity Audit Log</h2>
+          <div class="filter-row">
+            <input type="text" class="panel-input" id="adm-audit-search" placeholder="Search email, action, details...">
+            <select class="panel-select" id="adm-audit-action">
+              <option value="">All Actions</option>
+              <option value="login">Logins</option>
+              <option value="password_changed">Password Changes</option>
+              <option value="2fa_toggled">2FA / Verification</option>
+              <option value="profile_updated">Profile Updates</option>
+              <option value="order_placed">Orders Placed</option>
+              <option value="order_cancelled">Orders Cancelled</option>
+              <option value="account_deactivated">Deactivations</option>
+              <option value="account_deleted">Deletions</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="panel-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>User</th>
+                <th>Role</th>
+                <th>Action</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="adm-audit-body">
+              <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <!-- FULL USER DETAILS MODAL -->
+  <div class="panel-modal-overlay" id="user-detail-overlay">
+    <div class="panel-modal" style="width:600px; max-height:90vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="margin:0;">Full User Details</h3>
+        <button class="btn-outline-gold" id="user-detail-close" style="padding:5px 12px;">Close</button>
+      </div>
+      <div id="user-detail-content" style="font-size:13px; line-height:1.55;">Loading...</div>
+    </div>
+  </div>
 
   <!-- ADD USER MODAL -->
   <div class="panel-modal-overlay" id="user-modal-overlay">

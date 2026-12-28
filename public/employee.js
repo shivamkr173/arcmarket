@@ -153,14 +153,15 @@ document.addEventListener("DOMContentLoaded", async function () {
         ).join("");
         return `
           <tr>
-            <td><strong>#${escapeHtml(o._id.slice(-6).toUpperCase())}</strong><br><small style="color:var(--text-muted)">${formatDate(o.createdAt)}</small></td>
+            <td><a href="order.html?id=${escapeHtml(o._id)}" style="color:var(--gold); text-decoration:underline;"><strong>${escapeHtml(o.orderNumber || "#" + o._id.slice(-6).toUpperCase())}</strong></a><br><small style="color:var(--text-muted)">${formatDate(o.createdAt)}</small></td>
             <td>${customer}<br><small style="color:var(--text-muted)">${escapeHtml(o.user?.email || "")}</small></td>
             <td>${itemsText}</td>
-            <td>${formatPrice(o.total)}</td>
+            <td>${formatPrice(o.total)}<br><small style="color:var(--text-muted)">${escapeHtml(o.paymentMethod || "COD")} · ${escapeHtml(o.paymentStatus || "Pending")}</small></td>
             <td><span class="status-badge ${statusClass(o.status)}">${escapeHtml(o.status)}</span></td>
             <td>
-              <div style="display:flex; gap:6px; align-items:center;">
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                 <select class="panel-select emp-status-select" data-id="${escapeHtml(o._id)}">${options}</select>
+                <input type="text" class="panel-input emp-track-input" data-id="${escapeHtml(o._id)}" value="${escapeHtml(o.trackingId || "")}" placeholder="Tracking ID" style="width:120px;">
                 <button class="btn-gold emp-save-status" data-id="${escapeHtml(o._id)}">Save</button>
               </div>
             </td>
@@ -173,13 +174,15 @@ document.addEventListener("DOMContentLoaded", async function () {
       btn.addEventListener("click", async () => {
         const id = btn.dataset.id;
         const select = body.querySelector(`.emp-status-select[data-id="${id}"]`);
+        const trackInput = body.querySelector(`.emp-track-input[data-id="${id}"]`);
         const status = select.value;
+        const trackingId = trackInput ? trackInput.value.trim() : "";
         btn.disabled = true;
         try {
           const res = await fetch(`/api/employee/orders/${id}/status`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ status }),
+            body: JSON.stringify({ status, trackingId }),
           });
           if (!res.ok) {
             const err = await res.json();

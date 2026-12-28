@@ -120,22 +120,46 @@
     .login .b4{
         margin-top: -10px;
     }
-   .co .go{
-    /* margin-left: 100px; */
-    
-    text-align: center;
-    width: 225px;
-    height: 30px;
-    background-color: rgb(255, 255, 255);
+   .co{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 8px;
    }
-   .co .git{
-    /* margin-left: 100px; */
-    position: relative;
-    text-align: center;
-    width: 225px;
-    height: 30px;
-    background-color: rgb(255, 255, 255);
-    margin-top: -32px;
-    margin-left: 325px;
+   .co a{
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    background-color: #fff;
+    text-decoration: none;
+    transition: border-color 0.15s, background-color 0.15s;
+   }
+   .co a:hover{
+    border-color: #222;
+    background-color: #fafafa;
+   }
+   .co .go, .co .git{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background-color: transparent;
+   }
+   .co .go img{
+    max-height: 28px;
+    width: auto;
+    object-fit: contain;
+   }
+   .co .git img{
+    max-height: 26px;
+    width: auto;
+    object-fit: contain;
    }
 }

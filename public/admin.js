@@ -67,11 +67,13 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   async function loadAll() {
     try {
-      const [ovRes, usersRes, prodRes, ordRes] = await Promise.all([
+      const [ovRes, usersRes, prodRes, ordRes, coupRes, revRes] = await Promise.all([
         fetch("/api/admin/overview"),
         fetch("/api/admin/users"),
         fetch("/api/admin/products"),
         fetch("/api/admin/orders"),
+        fetch("/api/admin/coupons"),
+        fetch("/api/admin/reviews"),
       ]);
 
       if (ovRes.ok) {
@@ -91,7 +93,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             .map(
               (o) => `
                 <tr>
-                  <td><strong>#${escapeHtml(o._id.slice(-6).toUpperCase())}</strong></td>
+                  <td><a href="order.html?id=${escapeHtml(o._id)}" style="color:var(--gold); text-decoration:underline;"><strong>${escapeHtml(o.orderNumber || "#" + o._id.slice(-6).toUpperCase())}</strong></a></td>
                   <td>${escapeHtml(o.user?.firstName || "Customer")} ${escapeHtml(o.user?.lastName || "")}</td>
                   <td>${formatPrice(o.total)}</td>
                   <td><span class="status-badge ${statusClass(o.status)}">${escapeHtml(o.status)}</span></td>
@@ -114,6 +116,12 @@ document.addEventListener("DOMContentLoaded", async function () {
       if (ordRes.ok) {
         allOrders = (await ordRes.json()).orders || [];
         renderOrders();
+      }
+      if (coupRes.ok) {
+        renderCoupons((await coupRes.json()).coupons || []);
+      }
+      if (revRes.ok) {
+        renderReviews((await revRes.json()).reviews || []);
       }
     } catch (err) {
       console.error("Admin load error:", err);
@@ -359,18 +367,30 @@ document.addEventListener("DOMContentLoaded", async function () {
       document.getElementById("pm-title").textContent = "Edit Product";
       document.getElementById("pm-id").value = prod._id;
       document.getElementById("pm-name").value = prod.name;
+      document.getElementById("pm-brand").value = prod.brand || "ArcMarket";
       document.getElementById("pm-price").value = prod.price;
+      document.getElementById("pm-mrp").value = prod.mrp || prod.price;
       document.getElementById("pm-stock").value = prod.stock;
       document.getElementById("pm-category").value = prod.category || "";
+      document.getElementById("pm-sizes").value = (prod.sizes || []).join(", ");
+      document.getElementById("pm-tags").value = (prod.tags || []).join(", ");
+      document.getElementById("pm-image").value = prod.image || "image/dress.jpg";
+      document.getElementById("pm-desc").value = prod.description || "";
       document.getElementById("pm-page").value = prod.page || "catalog";
       document.getElementById("pm-active").value = String(prod.isActive !== false);
     } else {
       document.getElementById("pm-title").textContent = "Add New Product";
       document.getElementById("pm-id").value = "";
       document.getElementById("pm-name").value = "";
+      document.getElementById("pm-brand").value = "ArcMarket";
       document.getElementById("pm-price").value = "";
+      document.getElementById("pm-mrp").value = "";
       document.getElementById("pm-stock").value = "25";
-      document.getElementById("pm-category").value = "Luxury";
+      document.getElementById("pm-category").value = "Women";
+      document.getElementById("pm-sizes").value = "S, M, L, XL";
+      document.getElementById("pm-tags").value = "new";
+      document.getElementById("pm-image").value = "image/dress.jpg";
+      document.getElementById("pm-desc").value = "";
       document.getElementById("pm-page").value = "catalog";
       document.getElementById("pm-active").value = "true";
     }
@@ -385,9 +405,15 @@ document.addEventListener("DOMContentLoaded", async function () {
     const id = document.getElementById("pm-id").value;
     const payload = {
       name: document.getElementById("pm-name").value.trim(),
+      brand: document.getElementById("pm-brand").value.trim() || "ArcMarket",
       price: Number(document.getElementById("pm-price").value),
+      mrp: Number(document.getElementById("pm-mrp").value || document.getElementById("pm-price").value),
       stock: Number(document.getElementById("pm-stock").value),
       category: document.getElementById("pm-category").value.trim() || "Luxury",
+      sizes: document.getElementById("pm-sizes").value.trim(),
+      tags: document.getElementById("pm-tags").value.trim(),
+      image: document.getElementById("pm-image").value.trim() || "image/dress.jpg",
+      description: document.getElementById("pm-desc").value.trim(),
       page: document.getElementById("pm-page").value,
       isActive: document.getElementById("pm-active").value === "true",
     };
@@ -406,6 +432,121 @@ document.addEventListener("DOMContentLoaded", async function () {
     showToast(id ? "Product updated" : "Product created");
     await loadAll();
   });
+
+  // Coupons render & modal
+  function renderCoupons(coupons) {
+    const body = document.getElementById("adm-coupons-body");
+    if (!body) return;
+    if (!coupons.length) {
+      body.innerHTML = '<tr><td colspan="6" class="empty-state">No coupons created yet.</td></tr>';
+      return;
+    }
+    body.innerHTML = coupons
+      .map(
+        (c) => `
+          <tr>
+            <td><strong style="color:var(--gold);">${escapeHtml(c.code)}</strong><br><small style="color:var(--text-muted)">${escapeHtml(c.description || "")}</small></td>
+            <td>${c.discountType === "percent" ? `${Number(c.value)}%` : formatPrice(c.value)}</td>
+            <td>${formatPrice(c.minOrder || 0)}</td>
+            <td>${Number(c.usedCount || 0)}</td>
+            <td><span class="status-badge ${c.isActive ? "badge-active" : "badge-suspended"}">${c.isActive ? "Active" : "Paused"}</span></td>
+            <td>
+              <div style="display:flex; gap:6px;">
+                <button class="btn-outline-gold adm-coup-toggle" data-id="${escapeHtml(c._id)}" data-active="${c.isActive ? "false" : "true"}">${c.isActive ? "Pause" : "Activate"}</button>
+                <button class="btn-danger-outline adm-coup-del" data-id="${escapeHtml(c._id)}">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `
+      )
+      .join("");
+
+    body.querySelectorAll(".adm-coup-toggle").forEach((b) => {
+      b.addEventListener("click", async () => {
+        await fetch(`/api/admin/coupons/${b.dataset.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ isActive: b.dataset.active === "true" }),
+        });
+        showToast("Coupon updated");
+        await loadAll();
+      });
+    });
+    body.querySelectorAll(".adm-coup-del").forEach((b) => {
+      b.addEventListener("click", async () => {
+        if (!confirm("Delete this coupon?")) return;
+        await fetch(`/api/admin/coupons/${b.dataset.id}`, { method: "DELETE" });
+        showToast("Coupon deleted");
+        await loadAll();
+      });
+    });
+  }
+
+  const couponModal = document.getElementById("coupon-modal-overlay");
+  const couponErr = document.getElementById("coupon-modal-error");
+  document.getElementById("open-add-coupon-btn")?.addEventListener("click", () => {
+    couponErr.style.display = "none";
+    ["cm-code", "cm-value", "cm-min", "cm-desc"].forEach((id) => (document.getElementById(id).value = ""));
+    document.getElementById("cm-max").value = "0";
+    couponModal.classList.add("show");
+  });
+  document.getElementById("coupon-modal-cancel")?.addEventListener("click", () => couponModal.classList.remove("show"));
+  couponModal?.addEventListener("click", (e) => { if (e.target === couponModal) couponModal.classList.remove("show"); });
+  document.getElementById("coupon-modal-save")?.addEventListener("click", async () => {
+    couponErr.style.display = "none";
+    const res = await fetch("/api/admin/coupons", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        code: document.getElementById("cm-code").value.trim(),
+        discountType: document.getElementById("cm-type").value,
+        value: Number(document.getElementById("cm-value").value),
+        minOrder: Number(document.getElementById("cm-min").value || 0),
+        maxDiscount: Number(document.getElementById("cm-max").value || 0),
+        description: document.getElementById("cm-desc").value.trim(),
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      couponErr.textContent = data.error || "Could not create coupon.";
+      couponErr.style.display = "block";
+      return;
+    }
+    couponModal.classList.remove("show");
+    showToast("Coupon created!");
+    await loadAll();
+  });
+
+  // Reviews moderation
+  function renderReviews(reviews) {
+    const body = document.getElementById("adm-reviews-body");
+    if (!body) return;
+    if (!reviews.length) {
+      body.innerHTML = '<tr><td colspan="5" class="empty-state">No customer reviews yet.</td></tr>';
+      return;
+    }
+    body.innerHTML = reviews
+      .map(
+        (r) => `
+          <tr>
+            <td>${escapeHtml(r.product?.name || "Product")}</td>
+            <td>${escapeHtml(r.userName)}</td>
+            <td style="color:var(--gold);">${"★".repeat(r.rating)}</td>
+            <td>${escapeHtml(r.comment)}</td>
+            <td><button class="btn-danger-outline adm-rev-del" data-id="${escapeHtml(r._id)}">Delete</button></td>
+          </tr>
+        `
+      )
+      .join("");
+    body.querySelectorAll(".adm-rev-del").forEach((b) => {
+      b.addEventListener("click", async () => {
+        if (!confirm("Delete this review?")) return;
+        await fetch(`/api/admin/reviews/${b.dataset.id}`, { method: "DELETE" });
+        showToast("Review deleted");
+        await loadAll();
+      });
+    });
+  }
 
   document.getElementById("adm-user-search").addEventListener("input", renderUsers);
   document.getElementById("adm-user-role-filter").addEventListener("change", renderUsers);

@@ -39,6 +39,12 @@
       <button class="panel-nav-item" data-section="orders">
         <img src="image/shopping-bag (2).png" alt=""> <span>All Orders</span>
       </button>
+      <button class="panel-nav-item" data-section="coupons">
+        <img src="image/credit-card (1).png" alt=""> <span>Coupons</span>
+      </button>
+      <button class="panel-nav-item" data-section="reviews">
+        <img src="image/star (1).png" alt=""> <span>Reviews</span>
+      </button>
     </div>
 
     <div class="panel-nav-group">
@@ -225,6 +231,57 @@
         </div>
       </div>
     </section>
+    <!-- COUPONS -->
+    <section class="panel-section" id="section-coupons">
+      <div class="panel-card">
+        <div class="panel-card-header">
+          <h2 class="panel-card-title">Promo Coupons</h2>
+          <button class="btn-gold" id="open-add-coupon-btn">+ Create Coupon</button>
+        </div>
+        <div class="table-wrap">
+          <table class="panel-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Discount</th>
+                <th>Min Order</th>
+                <th>Used</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adm-coupons-body">
+              <tr><td colspan="6" class="empty-state">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- REVIEWS -->
+    <section class="panel-section" id="section-reviews">
+      <div class="panel-card">
+        <div class="panel-card-header">
+          <h2 class="panel-card-title">Customer Reviews Moderation</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="panel-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Customer</th>
+                <th>Rating</th>
+                <th>Comment</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adm-reviews-body">
+              <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ADD USER MODAL -->
@@ -273,12 +330,18 @@
 
   <!-- PRODUCT MODAL -->
   <div class="panel-modal-overlay" id="product-modal-overlay">
-    <div class="panel-modal">
+    <div class="panel-modal" style="max-height:92vh; overflow-y:auto;">
       <h3 id="pm-title">Add New Product</h3>
       <input type="hidden" id="pm-id">
-      <div class="form-group">
-        <label>Product Name</label>
-        <input type="text" id="pm-name">
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Product Name</label>
+          <input type="text" id="pm-name">
+        </div>
+        <div class="form-group">
+          <label>Brand</label>
+          <input type="text" id="pm-brand" placeholder="ArcMarket">
+        </div>
       </div>
       <div class="form-row-2">
         <div class="form-group">
@@ -286,14 +349,34 @@
           <input type="number" min="0" id="pm-price">
         </div>
         <div class="form-group">
-          <label>Stock</label>
-          <input type="number" min="0" id="pm-stock">
+          <label>MRP (₹)</label>
+          <input type="number" min="0" id="pm-mrp">
         </div>
       </div>
       <div class="form-row-2">
         <div class="form-group">
+          <label>Stock</label>
+          <input type="number" min="0" id="pm-stock">
+        </div>
+        <div class="form-group">
           <label>Category</label>
-          <input type="text" id="pm-category" placeholder="Apparel, Watches...">
+          <input type="text" id="pm-category" placeholder="Men, Women, Beauty...">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Sizes (comma-sep)</label>
+          <input type="text" id="pm-sizes" placeholder="S, M, L, XL">
+        </div>
+        <div class="form-group">
+          <label>Tags (comma-sep)</label>
+          <input type="text" id="pm-tags" placeholder="trending, sale, luxury">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Image Path / URL</label>
+          <input type="text" id="pm-image" placeholder="image/dress.jpg">
         </div>
         <div class="form-group">
           <label>Storefront Page</label>
@@ -303,6 +386,10 @@
             <option value="new">New Arrivals (new)</option>
           </select>
         </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="pm-desc" rows="2"></textarea>
       </div>
       <div class="form-group">
         <label>Status</label>
@@ -315,6 +402,51 @@
       <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
         <button class="btn-outline-gold" id="product-modal-cancel">Cancel</button>
         <button class="btn-gold" id="product-modal-save">Save Product</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COUPON MODAL -->
+  <div class="panel-modal-overlay" id="coupon-modal-overlay">
+    <div class="panel-modal">
+      <h3>Create Promo Coupon</h3>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Code</label>
+          <input type="text" id="cm-code" placeholder="FESTIVE15" style="text-transform:uppercase;">
+        </div>
+        <div class="form-group">
+          <label>Type</label>
+          <select id="cm-type">
+            <option value="percent">Percent (%)</option>
+            <option value="flat">Flat (₹)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Value</label>
+          <input type="number" min="1" id="cm-value" placeholder="10">
+        </div>
+        <div class="form-group">
+          <label>Min Order (₹)</label>
+          <input type="number" min="0" id="cm-min" placeholder="999">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Max Discount (₹, 0 = none)</label>
+          <input type="number" min="0" id="cm-max" value="0">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" id="cm-desc" placeholder="10% off above ₹999">
+        </div>
+      </div>
+      <div class="panel-error" id="coupon-modal-error"></div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+        <button class="btn-outline-gold" id="coupon-modal-cancel">Cancel</button>
+        <button class="btn-gold" id="coupon-modal-save">Save Coupon</button>
       </div>
     </div>
   </div>

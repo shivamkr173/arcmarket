@@ -3,7 +3,9 @@ const User = require("../models/User");
 const Order = require("../models/Order");
 const Product = require("../models/Product");
 const { requireRoleApi } = require("../middleware/requireAuth");
-const { logActivity } = require("../utils/activity");
+const { logActivity, getBaseUrl } = require("../utils/activity");
+const { notifyUser } = require("../utils/notify");
+const { sendOrderStatusEmail, sendOrderCancelledEmail } = require("../utils/mailer");
 
 const router = express.Router();
 
@@ -104,24 +106,56 @@ router.put("/orders/:id/status", async (req, res) => {
       return res.status(404).json({ error: "Order not found." });
     }
 
+    const prevStatus = order.status;
+    const prevTrackingId = String(order.trackingId || "");
     order.status = status;
     if (trackingId !== undefined) order.trackingId = trackingId;
     if (status === "Delivered" && order.paymentMethod === "COD") order.paymentStatus = "Paid";
-    if (status === "Cancelled" && order.paymentStatus === "Paid") order.paymentStatus = "Refunded";
+    if (status === "Cancelled") {
+      order.cancelledAt = order.cancelledAt || new Date();
+      if (note) order.cancelReason = note;
+      if (order.paymentStatus === "Paid") order.paymentStatus = "Refunded";
+    }
     order.updatedBy = req.session.userId;
+    const historyNote = note || `Status updated to ${status}${trackingId ? ` (Tracking: ${trackingId})` : ""}`;
     order.statusHistory.push({
       status,
-      note: note || `Status updated to ${status}${trackingId ? ` (Tracking: ${trackingId})` : ""}`,
+      note: historyNote,
       updatedBy: req.session.userId,
       at: new Date(),
     });
     await order.save();
 
+    const ordNum = order.orderNumber || `ARC-${order._id.toString().slice(-6).toUpperCase()}`;
     await logActivity(
       req.session.userId,
       "order_status_updated",
-      `Order #${order._id.toString().slice(-6).toUpperCase()} → ${status}`
+      `Order #${order._id.toString().slice(-6).toUpperCase()} → ${status}${trackingId ? ` · Tracking: ${trackingId}` : ""}`
     );
+
+    const statusChanged = prevStatus !== status;
+    const trackingChanged = trackingId !== undefined && trackingId !== prevTrackingId;
+    if (statusChanged || trackingChanged || note) {
+      await notifyUser(order.user, {
+        category: "order",
+        title: status === "Cancelled" ? `Order Cancelled — ${ordNum}` : `Order ${status} — ${ordNum}`,
+        message: order.trackingId
+          ? `Tracking ID: ${order.trackingId}${note ? ` · ${note}` : ""}`
+          : historyNote,
+        link: `order.html?id=${order._id}`,
+      });
+
+      const customer = await User.findById(order.user).select("firstName lastName email notifications");
+      if (customer?.email && customer.notifications?.orderUpdates !== false) {
+        const customerName = `${customer.firstName || ""} ${customer.lastName || ""}`.trim() || order.shippingAddress?.fullName;
+        const orderUrl = `${getBaseUrl(req)}/order.html?id=${order._id}`;
+        const emailPromise =
+          status === "Cancelled"
+            ? sendOrderCancelledEmail({ to: customer.email, name: customerName, order, reason: note || order.cancelReason, orderUrl })
+            : sendOrderStatusEmail({ to: customer.email, name: customerName, order, note, orderUrl });
+        emailPromise.catch((err) => console.error("Order update email error:", err.message));
+      }
+    }
 
     res.json({ success: true, order });
   } catch (err) {

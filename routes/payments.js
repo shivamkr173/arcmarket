@@ -7,6 +7,8 @@ const Coupon = require("../models/Coupon");
 const { requireAuthApi } = require("../middleware/requireAuth");
 const { createRateLimiter } = require("../middleware/rateLimit");
 const { notifyUser, notifyAdmins, recordAuditEvent } = require("../utils/notify");
+const { getBaseUrl } = require("../utils/activity");
+const { sendOrderConfirmationEmail } = require("../utils/mailer");
 
 const router = express.Router();
 
@@ -159,6 +161,7 @@ async function finalizeOrder({
   paymentId,
   razorpayOrderId = "",
   paymentMeta = {},
+  baseUrl = "",
 }) {
   const order = await Order.create({
     user: userId,
@@ -222,6 +225,18 @@ async function finalizeOrder({
     action: "order_placed",
     details: `${ordNum} · ₹${order.total} · ${paymentMethod} (${paymentId})`,
   });
+
+  const customer = await User.findById(userId).select("firstName lastName email notifications");
+  if (customer?.email && customer.notifications?.orderUpdates !== false) {
+    const cleanBase = String(baseUrl || process.env.BASE_URL || "https://arcmarket.onrender.com").replace(/\/+$/, "");
+    const customerName = `${customer.firstName || ""} ${customer.lastName || ""}`.trim() || cleanAddress.fullName;
+    sendOrderConfirmationEmail({
+      to: customer.email,
+      name: customerName,
+      order,
+      orderUrl: `${cleanBase}/order.html?id=${order._id}`,
+    }).catch((err) => console.error("Order confirmation email error:", err.message));
+  }
 
   return order;
 }
@@ -349,6 +364,7 @@ router.post("/razorpay/verify", requireAuthApi, paymentLimiter, async (req, res)
       paymentProvider: "razorpay",
       paymentId: String(razorpay_payment_id),
       razorpayOrderId: String(razorpay_order_id),
+      baseUrl: getBaseUrl(req),
     });
 
     delete req.session.pendingRzp;
@@ -462,6 +478,7 @@ router.post("/demo/confirm", requireAuthApi, paymentLimiter, async (req, res) =>
       paymentProvider: "demo_gateway",
       paymentId,
       paymentMeta: intent.paymentMeta,
+      baseUrl: getBaseUrl(req),
     });
 
     res.status(201).json({ success: true, order });

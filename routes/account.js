@@ -5,6 +5,8 @@ const Product = require("../models/Product");
 const Coupon = require("../models/Coupon");
 const { requireAuthApi } = require("../middleware/requireAuth");
 const { notifyUser, notifyAdmins, recordAuditEvent } = require("../utils/notify");
+const { getBaseUrl } = require("../utils/activity");
+const { sendOrderConfirmationEmail, sendOrderCancelledEmail } = require("../utils/mailer");
 
 const router = express.Router();
 
@@ -390,6 +392,17 @@ router.post("/orders", async (req, res) => {
       ip: req.ip,
     });
 
+    const customer = await User.findById(req.session.userId).select("firstName lastName email notifications");
+    if (customer?.email && customer.notifications?.orderUpdates !== false) {
+      const customerName = `${customer.firstName || ""} ${customer.lastName || ""}`.trim() || order.shippingAddress?.fullName;
+      sendOrderConfirmationEmail({
+        to: customer.email,
+        name: customerName,
+        order,
+        orderUrl: `${getBaseUrl(req)}/order.html?id=${order._id}`,
+      }).catch((err) => console.error("COD order email error:", err.message));
+    }
+
     res.status(201).json({ success: true, order });
   } catch (err) {
     console.error("Create order error:", err);
@@ -450,6 +463,18 @@ router.post("/orders/:id/cancel", async (req, res) => {
       link: `order.html?id=${order._id}`,
     });
     await recordAuditEvent({ actorId: req.session.userId, action: "order_cancelled", details: `${cOrdNum} · ${reason}`, ip: req.ip });
+
+    const customer = await User.findById(order.user).select("firstName lastName email notifications");
+    if (customer?.email && customer.notifications?.orderUpdates !== false) {
+      const customerName = `${customer.firstName || ""} ${customer.lastName || ""}`.trim() || order.shippingAddress?.fullName;
+      sendOrderCancelledEmail({
+        to: customer.email,
+        name: customerName,
+        order,
+        reason,
+        orderUrl: `${getBaseUrl(req)}/order.html?id=${order._id}`,
+      }).catch((err) => console.error("Cancel order email error:", err.message));
+    }
 
     res.json({ success: true, order });
   } catch (err) {

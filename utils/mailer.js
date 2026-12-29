@@ -24,6 +24,10 @@ function parseFromAddress(rawFrom, fallbackEmail, fallbackName = "ArcMarket") {
   return { name: fallbackName, email: fallbackEmail || "" };
 }
 
+function isAppsScriptConfigured() {
+  return Boolean(process.env.APPS_SCRIPT_EMAIL_URL && process.env.APPS_SCRIPT_EMAIL_SECRET);
+}
+
 function isResendConfigured() {
   return Boolean(process.env.RESEND_API_KEY);
 }
@@ -37,6 +41,7 @@ function isRawSmtpConfigured() {
 }
 
 function getEmailProvider() {
+  if (isAppsScriptConfigured()) return "apps_script";
   if (isResendConfigured()) return "resend";
   if (isBrevoConfigured()) return "brevo";
   if (isRawSmtpConfigured()) return "smtp";
@@ -46,6 +51,45 @@ function getEmailProvider() {
 // Kept named isSmtpConfigured for backward compatibility across routes
 function isEmailConfigured() {
   return getEmailProvider() !== null;
+}
+
+async function sendViaAppsScript({ to, subject, text, html }) {
+  const url = String(process.env.APPS_SCRIPT_EMAIL_URL || "").trim();
+  const secret = String(process.env.APPS_SCRIPT_EMAIL_SECRET || "").trim();
+  const senderName = process.env.EMAIL_FROM_NAME || process.env.BUSINESS_NAME || "ArcMarket";
+
+  const res = await fetch(url, {
+    method: "POST",
+    redirect: "follow",
+    headers: {
+      "Content-Type": "text/plain;charset=utf-8",
+    },
+    body: JSON.stringify({ secret, to, name: senderName, subject, text, html }),
+  });
+
+  const rawText = await res.text().catch(() => "");
+  if (!res.ok) {
+    console.error("Apps Script email HTTP error:", res.status, rawText.slice(0, 300));
+    return { sent: false, reason: "apps_script_failed" };
+  }
+
+  let data = null;
+  try {
+    data = JSON.parse(rawText);
+  } catch {
+    console.error(
+      "Apps Script email error: non-JSON response (make sure Web App access is set to 'Anyone').",
+      rawText.slice(0, 200)
+    );
+    return { sent: false, reason: "apps_script_bad_response" };
+  }
+
+  if (!data || data.ok !== true) {
+    console.error("Apps Script email rejected:", data?.error || rawText.slice(0, 200));
+    return { sent: false, reason: data?.error || "apps_script_rejected" };
+  }
+
+  return { sent: true, provider: "apps_script" };
 }
 
 async function sendViaResend({ to, subject, text, html }) {
@@ -133,6 +177,7 @@ async function sendEmail({ to, name, subject, text, html }) {
   if (!provider) return { sent: false, reason: "email_not_configured" };
 
   try {
+    if (provider === "apps_script") return await sendViaAppsScript({ to, subject, text, html });
     if (provider === "resend") return await sendViaResend({ to, subject, text, html });
     if (provider === "brevo") return await sendViaBrevo({ to, name, subject, text, html });
     return await sendViaSmtp({ to, subject, text, html });
